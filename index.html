@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tajemnica Zaginionego Grobowca</title>
+<meta name="claude:search" content="Przygodowa gra 2D point-and-click o archeologii: archeolog w kapeluszu podróżnym bada obóz u wejścia do egipskiego grobowca, rozmawia z towarzyszką, zbiera i łączy przedmioty, rozwiązuje zagadki symboli, pierścieni gwiazd i posągów strażników, a po zamknięciu przez rywala ucieka tajnym przejściem. Ręcznie malowane w stylu sceny 16:9, panel czasowników i ekwipunku, notatnik, mapa, dialogi z portretami, muzyka i efekty dźwiękowe.">
+<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<!-- Wspólne gradienty, tekstura płótna i maska światła lampy -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="gWarm"><stop offset="0" stop-color="#ffb04a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gCool"><stop offset="0" stop-color="#8ac8ff" stop-opacity=".45"/><stop offset="1" stop-color="#4a7ad0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gCyan"><stop offset="0" stop-color="#7ff0e6" stop-opacity=".7"/><stop offset="1" stop-color="#2ab0a8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gSun"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffe0a0" stop-opacity=".45"/><stop offset="1" stop-color="#ffd090" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gDust"><stop offset="0" stop-color="#d8b890" stop-opacity=".8"/><stop offset="1" stop-color="#d8b890" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".5" stop-color="#d4a83a"/><stop offset="1" stop-color="#8a6420"/></linearGradient>
+    <linearGradient id="gShaft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff2c8" stop-opacity="0"/></linearGradient>
+    <linearGradient id="gShaftCool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8dcff" stop-opacity=".6"/><stop offset="1" stop-color="#b8dcff" stop-opacity="0"/></linearGradient>
+    <pattern id="pNoise" width="256" height="256" patternUnits="userSpaceOnUse"><image id="noiseImg" width="256" height="256"/></pattern>
+    <radialGradient id="lampG" gradientUnits="userSpaceOnUse" cx="960" cy="700" r="560"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".45" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#030100" stop-opacity=".93"/></radialGradient>
+  </defs>
+</svg>
+
+<div id="game">
+  <div id="top">
+    <h1>Tajemnica Zaginionego Grobowca</h1>
+    <div class="tools"><span id="st">Błędy: 0 · Podpowiedzi: 0</span><button class="tbtn" id="menuBtn">Menu</button><button class="tbtn" id="nbBtn">Notatnik</button><button class="tbtn" id="hintBtn">Podpowiedź</button><button class="tbtn" id="snd" aria-pressed="true">Dźwięk: wł.</button><button class="tbtn" id="fsBtn" title="Pełny ekran (F)" aria-label="Pełny ekran" aria-pressed="false">⛶</button></div>
+  </div>
+
+  <div id="scene">
+    <svg id="lBg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <svg id="lAct" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="npcs"></g></svg>
+    <svg id="lFg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <canvas id="lDust" aria-hidden="true"></canvas>
+    <svg id="lDark" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="pointer-events:none"><rect id="dark" width="1920" height="1080" fill="url(#lampG)"/></svg>
+    <svg id="lHit" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-label="Scena gry"></svg>
+    <button id="panL" class="pan" hidden aria-label="Idź w lewo">◀</button><button id="panR" class="pan" hidden aria-label="Idź w prawo">▶</button>
+    <div id="bubbles" aria-live="polite"></div>
+    <div id="roomTitle"></div>
+    <div id="tip" hidden></div>
+    <div id="ctx" hidden></div>
+    <div class="overlay" id="close" hidden><div class="card" id="cBody"></div></div>
+    <div class="overlay" id="start"><div class="card">
+      <h2>Tajemnica Zaginionego Grobowca</h2>
+      <p>Jest rok 1937. W Europie narasta niepokój, a z londyńskiego muzeum znika papirus ze wskazówkami do grobowca faraona Neferkaresa. Dr Dominika Sowińska płynie za ocean po pomoc do archeologa dr. Adama Rawicza. Nie wie jeszcze, że ktoś inny też szuka grobowca…</p>
+      <p><b>Sterowanie:</b> kliknij miejsce, by iść. Kliknij obiekt, by wybrać czynność, albo najpierw wybierz czasownik w panelu. Prawy przycisk to szybkie „Obejrzyj”. Wybierz przedmiot w ekwipunku, a potem kliknij cel, by go użyć.</p>
+      <div class="row" style="justify-content:center"><button class="main" id="newBtn">Nowa gra</button><button id="contBtn" hidden>Kontynuuj</button><button id="fsStart">⛶ Pełny ekran</button></div>
+      <h3 class="chh">Rozdziały</h3><p class="chs">Gra zapisuje się sama. Możesz zacząć od każdego miejsca, do którego już dotarłeś.</p><div id="chList" class="chlist"></div>
+    </div></div>
+  </div>
+
+  <div id="panel">
+    <div id="verbs" aria-label="Czasowniki"></div>
+    <div id="desc">
+      <div id="sentence">Idź</div>
+      <div id="dtext" aria-live="polite">Kliknij obiekt, aby zobaczyć, co możesz z nim zrobić.</div>
+      <div id="dlg" hidden><svg id="dPort" viewBox="0 0 100 100" aria-hidden="true"></svg><div id="opts"></div></div>
+    </div>
+    <div id="inv" aria-label="Ekwipunek"></div>
+  </div>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+  <script src="js/art0.js"></script>
+<script src="js/data.js"></script>
+<script src="js/race.js"></script>
+<script src="js/scorp.js"></script>
+<script src="js/escape.js"></script>
+  <script src="js/tail.js"></script>
+  <script src="js/fight.js"></script>
+  <script src="js/museum.js"></script>
+  <script src="js/roof.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/part0.js"></script>
+<script src="js/egypt2.js"></script>
+</body>
+</html>

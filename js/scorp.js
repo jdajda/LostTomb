@@ -150,9 +150,18 @@ const SCORP = (() => {
     $s('sRe').onclick = () => { reset(); go(); };
     if ($s('sEasy')) $s('sEasy').onclick = () => { easy = true; reset(); go(); };
   }
+  // dymek Dominiki zawsze w rogu po przeciwnej stronie niż Adam (z małą histerezą, żeby nie skakał)
+  function placeLena(force) {
+    const b = $s('sLena'); if (!b || b.hidden || !S) return;
+    const hx = (OX + S.x * T - S.cam) / CW, hy = (OY + S.y * T) / CH;
+    let top = b._top, left = b._left;
+    if (force || top === undefined) { top = hy > .5; left = hx > .5; }
+    else { if (hy > .62) top = true; else if (hy < .38) top = false; if (hx > .62) left = true; else if (hx < .38) left = false; }
+    if (top !== b._top || left !== b._left) { b._top = top; b._left = left; b.classList.toggle('pTop', top); b.classList.toggle('pRight', !left); }
+  }
   function lena(text, ex = 'n') {
     $s('sPort').innerHTML = PORTRAIT.lena(ex); $s('sSay').innerHTML = `<b>Dominika:</b> ${text}`;
-    const b = $s('sLena'); b.hidden = false; b.onclick = () => { clearTimeout(b._t); b.hidden = true; }; clearTimeout(b._t); b._t = setTimeout(() => b.hidden = true, Math.max(3000, text.length * 60));
+    const b = $s('sLena'); b.hidden = false; placeLena(true); b.onclick = () => { clearTimeout(b._t); b.hidden = true; }; clearTimeout(b._t); b._t = setTimeout(() => b.hidden = true, Math.max(3000, text.length * 60));
   }
   function drawHp() { if (S) $s('sHp').innerHTML = Array.from({ length: S.max }, (_, i) => `<i class="${i < S.hp ? 'on vial' : 'vial'}"></i>`).join(''); }
 
@@ -204,6 +213,7 @@ const SCORP = (() => {
       else if (d > .01) { const m = Math.min(d, Math.max(3.1, d * 6) * dt); S.lx += dx / d * m; S.ly += dy / d * m; S.ldir = Math.atan2(dy, dx); S.lwalk += dt * 9; } }
     // kamera i odkryte kafelki (mapka)
     S.cam += (Math.max(0, Math.min(MW - CW, OX + S.x * T - CW / 2)) - S.cam) * Math.min(1, dt * 6);
+    placeLena();
     const hx = Math.floor(S.x), hy = Math.floor(S.y);
     for (let y = hy - 3; y <= hy + 3; y++) for (let x = hx - 4; x <= hx + 4; x++) if (x >= 0 && y >= 0 && x < GW && y < GH) S.seen[x + y * GW] = 1;
     const ti = hx + hy * GW; if (S.ft !== ti) { S.ft = ti; S.field = bfs(hx, hy); }

@@ -714,12 +714,36 @@ function checkpoint(k) {
   if (devMode) return;
   try { const c = chapters(); c[k] = { F, INV, NOTEBOOK, room: CH_ROOM[k] || k, mistakes, hints, el: elapsed + (Date.now() - t0) }; localStorage.setItem(CH_KEY, JSON.stringify(c)); } catch (e) {}
 }
-function startScreen() {
+// ekran rozdziałów: części gry jako sekcje, w każdej karty etapów (odblokowane / zamknięte), ostatnio odwiedzony wyróżniony
+const CH_PARTS = [['college', 'Prolog i Edynburg', 'Kolegium Hartwell · dom prof. Longhorna'], ['bmfront', 'Londyn', 'Muzeum Brytyjskie nocą'], ['dockgate', 'Doki St Katharine', 'magazyn nr 7 · dachy'],
+  ['cairo', 'Egipt — grobowiec Neferkaresa', 'Kair · obóz · komnaty'], ['race', 'Pościg i Dolina Królów', 'konwój · skorpiony · komora Amenhotepa']];
+const chName = n => n.replace(/^(Część [0IV]+ · )?([0IVX]+ · )?([IVX]+\. )?/, '');
+function chView(on) { // przełącznik: menu startowe ↔ lista etapów
+  const card = $('start').querySelector('.card');
+  [...card.children].forEach(el => { if (el.id !== 'chView' && el.tagName !== 'H2') el.style.display = on ? 'none' : ''; }); $('chView').style.display = on ? '' : 'none'; card.classList.toggle('chMode', on);
+  if (on) $('chList').scrollTop = 0;
+}
+function startScreen(showCh) {
   const s = load(), c = chapters();
   $('contBtn').hidden = !s;
-  $('chList').innerHTML = CHAPTERS.filter(([k]) => c[k]).map(([k, n]) => `<button data-ch="${k}">${n}</button>`).join('') || '<small>Rozdziały odblokują się, gdy dotrzesz do kolejnych miejsc.</small>';
+  if (s && ROOMS[s.room]) { const t = ROOMS[s.room].title; $('contBtn').innerHTML = `Kontynuuj <small>· ${typeof t === 'function' ? t() : t}</small>`; }
+  const ord = k => { const i = DEV_ORDER.indexOf(k); return i < 0 ? 999 : i; };
+  const list = CHAPTERS.slice().sort((a, b) => ord(a[0]) - ord(b[0]));
+  const partOf = k => { let p = 0; CH_PARTS.forEach(([pk], i) => { if (ord(pk) <= ord(k)) p = i; }); return p; };
+  const lastK = Object.keys(c).filter(k => list.some(l => l[0] === k)).sort((a, b) => ord(b) - ord(a))[0];
+  const total = list.length, open = list.filter(([k]) => c[k]).length;
+  $('chList').innerHTML = `<div class="chProg">Odkryte etapy: <b>${open}</b> z ${total}</div>` + CH_PARTS.map(([, title, sub], pi) => {
+    const items = list.filter(([k]) => partOf(k) === pi); if (!items.length) return '';
+    const got = items.filter(([k]) => c[k]).length;
+    return `<section class="chPart${got ? '' : ' locked'}"><header><b>${title}</b><span>${got ? sub : '???'}</span><i>${got}/${items.length}</i></header><div class="chGrid">${items.map(([k, n], i) => c[k]
+      ? `<button data-ch="${k}" class="${k === lastK ? 'last' : ''}"><em>${i + 1}</em>${chName(n)}${k === lastK ? '<small>ostatnio tutaj</small>' : ''}</button>`
+      : `<button disabled aria-label="etap zamknięty"><em>${i + 1}</em>🔒 ???</button>`).join('')}</div></section>`;
+  }).join('');
+  $('chBtn').hidden = !Object.keys(c).length;
+  chView(!!showCh && Object.keys(c).length > 0);
   $('start').hidden = false; A.setMood('serious');
 }
+$('chBtn').onclick = () => chView(true); $('chBack').onclick = () => chView(false);
 $('chList').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const k = b.dataset.ch, st = chapters()[k]; if (!st) return;
@@ -738,7 +762,7 @@ function backdrop() {
   A.setAmb(null); render(); setCam(0);
 }
 function newGame() {
-  cancelPending(); resetUi(); backdrop(); NOTEBOOK = []; mistakes = 0; hints = 0; elapsed = 0; t0 = Date.now(); stats();
+  devMode = false; cancelPending(); resetUi(); backdrop(); NOTEBOOK = []; mistakes = 0; hints = 0; elapsed = 0; t0 = Date.now(); stats();
   // wstęp: powoli, zdanie po zdaniu, pod muzykę serious.mp3; potem plansza kolegium i college.mp3
   const sl = (h, ps, d0 = 2.2, step = 3.2) => `<div class="slow"><h2>${h}</h2>${ps.map((p, i) => `<p style="animation-delay:${d0 + i * step}s">${p}</p>`).join('')}</div>`;
   cine([
@@ -888,7 +912,7 @@ function ending() {
   $f('reCred').onclick = credits;
   const close = () => { timers.forEach(clearTimeout); $f('finale').remove(); busy = false; };
   $f('again').onclick = () => { close(); clearSave(); newGame(); };
-  $f('chap').onclick = () => { close(); startScreen(); };
+  $f('chap').onclick = () => { close(); startScreen(true); };
 }
 // porządki przed sceną końcową (bez resetowania stanu gry)
 function resetUiSoft() { endBubble(true); dlgState = null; $('dlg').hidden = true; $('dtext').hidden = false; $('close').hidden = true; closeCtx(); }
@@ -959,7 +983,8 @@ function devJump(k) {
   const [f, inv] = DEV_STATES[k];
   cancelPending(); resetUi(); $('start').hidden = true; A.init(); devMode = true;
   F = JSON.parse(JSON.stringify(f)); INV = [...inv]; NOTEBOOK = notesBefore(k); t0 = Date.now(); stats();
-  room = '-'; go(CH_ROOM[k] || k);
+  if (DEV_ORDER.indexOf(k) >= DEV_ORDER.indexOf('cairo')) F.part0 = 1; // Egipt w pełnej grze zawsze idzie po Części 0
+  room = '-'; go(CH_ROOM[k] || k); setTimeout(() => { devMode = false; }, 0); // dalsza gra od tego miejsca znów zapisuje rozdziały
   if (k === 'race') carGo();
   if (k === 'scorp') enterScorp();
   resume();

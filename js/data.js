@@ -362,7 +362,7 @@ function digIt() {
 function enterScorp() {
   busy = true; checkpoint('scorp');
   talkSeq([['lena', 'Słyszysz ten szelest? Skorpiony. Idę zaraz za tobą — z apteczką.', 'f']], () => fadeScene(() => {
-    SCORP.start(r => { F.scorpDone = 1; F.stings = r.stings; F.marlowFound = r.marlow ? 1 : 0; if (r.marlow) give('mnotes'); busy = false; if (F.part0 && !F.useO) PZ.sundoor(() => { go('amen'); arriveAmen(); }); else { go('amen'); arriveAmen(); } });
+    SCORP.start(r => { F.scorpDone = 1; F.stings = r.stings; F.marlowFound = r.marlow ? 1 : 0; if (r.marlow) give('mnotes'); busy = false; if (!F.useO) { if (!NOTEBOOK.includes('reading')) NOTEBOOK.push('reading'); PZ.sundoor(() => { go('amen'); arriveAmen(); }); } else { go('amen'); arriveAmen(); } });
   }));
 }
 function arriveAmen() {

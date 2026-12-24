@@ -904,6 +904,7 @@ Object.defineProperty(NOTES, 'dockEar', { enumerable: true, get: () => {
 /* =====================================================================
    Silnik: rozdziały, wznawianie, podpowiedzi, panorama, narzędzia
    ===================================================================== */
+CHAPTERS.push(['office', 'Gabinet dr. Rawicza'], ['curator', 'Pokój kustosza'], ['street', 'Ulica za muzeum']);
 CHAPTERS.splice(1, 0, ['edin', 'Część 0 · I. Dom prof. Longhorna'], ['study', '0 · II. Dwa papirusy'], ['fight', '0 · III. Napaść w gabinecie'], ['hospital', '0 · IV. Szpital w Edynburgu'],
   ['bmfront', '0 · V. Muzeum przed zamknięciem'], ['gallery', '0 · VI. Nocne muzeum'], ['archive', '0 · VII. Tajny gabinet'], ['museum', '0 · VIII. Ucieczka przez muzeum'], ['tail', '0 · IX. Śladem Strassa'], ['dockgate', '0 · X. Brama doków'], ['docks', '0 · XI. Magazyn nr 7'], ['sky', '0 · XII. Świetlik'], ['roof', '0 · XIII. Po dachach']);
 Object.assign(CH_ROOM, { studyAfter: 'study', galleryDay: 'gallery', fight: 'study', museum: 'archive', tail: 'street', sky: 'docks', roof: 'docks' });

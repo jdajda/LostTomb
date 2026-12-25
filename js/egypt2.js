@@ -152,3 +152,17 @@ PZ.sundoor = function (after) {
 /* ---------- rozdziały i stany deweloperskie ---------- */
 CHAPTERS.splice(CHAPTERS.findIndex(c => c[0] === 'camp'), 0, ['cairo', 'Część I · Kair, hotel „Nefertari”']);
 Object.assign(DEV_STATES, { cairo: [{ part0: 1, lenaTruth: 1, fightHits: 0, musSeen: 1, skyAll: 1, photo: 'sharp', tailDone: 1, cmp38: 1 }, ['map', 'notebook', 'pass', 'matches']] });
+
+/* ---------- za mały ekran: plansza z minimalną rozdzielczością (1280×720) ---------- */
+(() => {
+  const MIN_W = 1280, MIN_H = 720, TOL = 0.9; // tolerancja na paski przeglądarki
+  const check = () => {
+    const el = document.getElementById('small'); if (!el) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    // telefon w poziomie ma mało pikseli w pionie — liczy się krótszy i dłuższy bok okna
+    const tooSmall = Math.max(w, h) < MIN_W * TOL || Math.min(w, h) < MIN_H * .78 || w < h && w < 900;
+    document.getElementById('smallNow').textContent = `${w} × ${h}`;
+    el.hidden = !tooSmall;
+  };
+  window.addEventListener('resize', check); window.addEventListener('orientationchange', check); check();
+})();

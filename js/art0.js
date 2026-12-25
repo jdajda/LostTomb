@@ -409,14 +409,26 @@ SCENES.docks = function (F) {
       <path d="M680 -40 V-260" stroke="#3a3a3a" stroke-width="8"/><rect x="684" y="-260" width="90" height="56" fill="#9a1a14"/><circle cx="729" cy="-232" r="20" fill="#e8e8e8"/></g>
     <rect y="680" width="1920" height="60" fill="#0e1a24"/><path d="M0 700 Q480 690 960 704 T1920 700" stroke="#3a5a7a" stroke-width="3" fill="none" opacity=".5"/>
     <!-- dźwig -->
-    <g transform="translate(300 860)"><path d="M0 0 V-560 M60 0 V-560" stroke="#3a3428" stroke-width="16"/>${Array.from({ length: 10 }, (_, i) => `<path d="M0 ${-i * 56} L60 ${-i * 56 - 56} M60 ${-i * 56} L0 ${-i * 56 - 56}" stroke="#3a3428" stroke-width="6"/>`).join('')}<path d="M-60 -560 H520" stroke="#3a3428" stroke-width="20"/><rect x="-20" y="-200" width="100" height="80" fill="#2a2a22"/><rect x="0" y="-160" width="16" height="30" fill="#8a2a1a"/></g>
+    <g transform="translate(300 860)"><path d="M0 0 V-560 M60 0 V-560" stroke="#3a3428" stroke-width="16"/>${Array.from({ length: 10 }, (_, i) => `<path d="M0 ${-i * 56} L60 ${-i * 56 - 56} M60 ${-i * 56} L0 ${-i * 56 - 56}" stroke="#3a3428" stroke-width="6"/>`).join('')}<path d="M-60 -560 H520" stroke="#3a3428" stroke-width="20"/><rect x="-20" y="-200" width="100" height="80" fill="#2a2a22"/></g>
+    <!-- dźwignia dźwigu przy podstawie: skrzynka sterownicza z czerwoną rączką -->
+    <g transform="translate(214 860)"><rect x="0" y="-70" width="56" height="70" rx="4" fill="#4a4438" stroke="#1e1a14" stroke-width="4"/><rect x="8" y="-60" width="40" height="10" fill="#2a2620"/>
+      <g transform="rotate(${F.hookDown ? 50 : -40} 28 -62)"><path d="M28 -62 V-122" stroke="#9a9488" stroke-width="7" stroke-linecap="round"/><circle cx="28" cy="-126" r="9" fill="#c8301e" stroke="#5a1408" stroke-width="3"/></g>
+      <circle cx="28" cy="-62" r="7" fill="#2a2620"/></g>
     <!-- magazyn z świetlikiem -->
     <g transform="translate(700 860)"><rect x="0" y="-460" width="560" height="460" fill="#3a2a22"/>${Array.from({ length: 10 }, (_, i) => `<path d="M0 ${-440 + i * 44} H560" stroke="#2e2018" stroke-width="3"/>`).join('')}<path d="M-20 -460 L280 -560 L580 -460Z" fill="#2a1e18"/><path d="M220 -520 L340 -520 L360 -480 L200 -480z" fill="#f0d090" opacity=".9"/>${glow(280, -500, 160, 'gLampY', .6)}
       <rect x="200" y="-200" width="160" height="200" fill="#1a120c"/><text x="280" y="-230" text-anchor="middle" font-family="Cinzel,serif" font-size="22" fill="#a89a80">WAREHOUSE 7</text>
       ${dockGutter(F)}
       <g transform="translate(520 0)"><path d="M0 0 V-460 M40 0 V-460" stroke="#5a5048" stroke-width="6"/>${Array.from({ length: 12 }, (_, i) => i > 3 ? `<path d="M0 ${-i * 38} H40" stroke="#5a5048" stroke-width="5"/>` : '').join('')}</g></g>
     <!-- lina i hak dźwigu: przed ścianą magazynu (opuszczony — wisi przy rynnie aż do ziemi) -->
-    <g transform="translate(300 860)"><path d="M470 -560 V${F.hookDown ? -40 : -380}" stroke="#8a8478" stroke-width="5"/><path d="M470 -560 V${F.hookDown ? -40 : -380}" stroke="#c8c0b0" stroke-width="1.5" opacity=".5"/><path d="M462 ${F.hookDown ? -40 : -380} v14 q0 18 14 18 q14 0 14 -14" stroke="#9a9a9a" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+    <g transform="translate(300 860)">${(() => {
+      // F.hookDrop — właśnie pociągnięto dźwignię: lina rozwija się, hak zjeżdża z kołysaniem (SMIL, 1.8 s)
+      const y = F.hookDown ? -40 : -380, an = F.hookDown && F.hookDrop, D = '1.8s', K = 'keyTimes="0;.75;.88;1" values';
+      const ln = c => `<line x1="470" y1="-560" x2="470" y2="${y}" stroke="${c}"${an ? '' : ''}>${an ? `<animate attributeName="y2" ${K}="-380;-30;-48;-40" dur="${D}" fill="freeze"/>` : ''}</line>`;
+      return `<g stroke-width="5">${ln('#8a8478')}</g><g stroke-width="1.5" opacity=".5">${ln('#c8c0b0')}</g>
+      <g>${an ? `<animateTransform attributeName="transform" type="translate" ${K}="0 -340;0 10;0 -8;0 0" dur="${D}" fill="freeze"/>` : ''}
+        <g>${an ? `<animateTransform attributeName="transform" type="rotate" values="0 470 ${y};0 470 ${y};9 470 ${y};-6 470 ${y};3 470 ${y};0 470 ${y}" keyTimes="0;.7;.8;.88;.95;1" dur="2.4s" fill="freeze"/>` : ''}
+        <path d="M462 ${y} v14 q0 18 14 18 q14 0 14 -14" stroke="#9a9a9a" stroke-width="7" fill="none" stroke-linecap="round"/></g></g>`;
+    })()}</g>
     <rect y="860" width="1920" height="220" fill="#2a2620"/>${Array.from({ length: 40 }, (_, i) => `<path d="M${i * 50} 860 V1080" stroke="#221e18" stroke-width="3"/>`).join('')}
     <!-- skrzynie -->
     ${[[480, 860], [560, 860], [520, 790]].map(([x, y]) => `<g><rect x="${x - 40}" y="${y - 70}" width="80" height="70" fill="#7a5a30" stroke="#3a2410" stroke-width="4"/><path d="M${x - 40} ${y - 70} l80 70 M${x + 40} ${y - 70} l-80 70" stroke="#3a2410" stroke-width="3"/></g>`).join('')}

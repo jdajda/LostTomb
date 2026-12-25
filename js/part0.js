@@ -810,14 +810,21 @@ ROOMS.docks = {
       push: () => F.crateMoved ? 'Już stoi pod drabiną.' : F.fightHits >= 3 && !F.lenaDocks ? 'Aaa… żebro. Sam tego nie przesunę. Dominika by pomogła — jak tylko tu dotrze.' : watchHere() ? 'Wartownik stoi tuż przy drabinie. Usłyszałby każdy zgrzyt.' : F.fightHits >= 3 && !F.crateHelp ? (F.crateHelp = 1, say('hero', 'Aaa… żebro. Sam tego nie przesunę. Dominiko, pomożesz?', () => say('lena', 'Na trzy. Raz, dwa…', () => { F.crateMoved = 1; fx('stone'); render(); say('hero', 'Pod drabinę. Dzięki.'); })), null) : (act('use', () => { F.crateMoved = 1; fx('stone'); render(); say('hero', 'Pod drabinę… Gotowe.'); }), null), pull: 'Łatwiej pchać.' },
     { n: 'drabina pożarowa', r: [1210, 400, 60, 460], w: [1200, 960], look: () => F.crateMoved ? 'Drabina na dach. Ze skrzyni dosięgnę pierwszego szczebla.' : 'Drabina pożarowa. Brakuje dolnych szczebli — za wysoko.',
       use: () => watchHere() ? 'Pod drabiną stoi wartownik.' : F.crateMoved ? climbRoof() : 'Dolne szczeble urwane. Za wysoko. Potrzebuję czegoś do stanięcia.', pull: 'Nie rusza się.' },
-    { n: 'dźwig', r: [240, 280, 160, 580], w: [380, 970], look: () => F.hookDown ? 'Hak dźwigu wisi nisko, tuż przy dachu magazynu… Za daleko od drabiny, ale po linie da się wejść.' : 'Stary dźwig portowy. Przy podstawie jest dźwignia.',
-      pull: () => F.hookDown ? 'Hak już opuszczony.' : (act('use', () => { F.hookDown = 1; fx('rope'); fx('metal');
+    { n: 'dźwignia dźwigu', r: [205, 720, 75, 150], w: [300, 970], look: () => F.hookDown ? 'Dźwignia opuszczona. Hak wisi teraz przy ścianie magazynu.' : 'Dźwignia z czerwoną rączką. Opuszcza hak dźwigu. Zardzewiała — zgrzytnie na pół portu.',
+      pull: () => craneLever(), push: () => craneLever(), use: () => craneLever() },
+    F.hookDown && { n: 'lina z hakiem dźwigu', r: [745, 300, 50, 570], w: [770, 965], look: () => F.docksAlert && F.watchMoved ? 'Lina dźwigu zwisa aż do ziemi, przy ścianie magazynu. Ale wartownik grzebie przy dźwigu — zobaczyłby mnie na linie.' : 'Lina dźwigu zwisa aż do ziemi, tuż przy rynnie magazynu. Mocna. Po niej wejdę na dach.',
+      use: () => F.docksAlert && F.watchMoved ? 'Wartownik stoi przy dźwigu — zobaczyłby mnie na linie. Zostaje drabina.' : climbRoof(770), pull: 'Trzyma mocno. Wytrzyma mój ciężar.', take: 'Hak jest przypięty do liny dźwigu. Ale mogę się po niej wspiąć.' },
+    { n: 'dźwig', r: [240, 280, 160, 580], w: [380, 970], look: () => F.hookDown ? 'Hak dźwigu wisi nisko, przy ścianie magazynu. Po linie da się wejść na dach.' : 'Stary dźwig portowy. Przy podstawie jest dźwignia z czerwoną rączką.',
+      pull: () => F.hookDown ? 'Hak już opuszczony.' : (act('use', () => { F.hookDown = 1; F.hookDrop = 1; fx('rope'); render(); busy = true;
+        setTimeout(() => { fx('metal'); shake(); }, 1350); // hak uderza o bruk
+        setTimeout(() => { F.hookDrop = 0; busy = false;
         if (watchHere()) { F.watchMoved = 1; render(); talkSeq([['thug', 'Was war das?! Verdammter Kran…', 'f'], ['hero', '(szeptem) Hak zjechał z hukiem. Idzie sprawdzić dźwig — drabina wolna!', 'n']]); }
-        else { render(); say('hero', 'Hak zjeżdża w dół… Lina wisi teraz przy rynnie magazynu.'); } }), null),
+        else say('hero', 'Hak zjechał na sam dół… Lina wisi teraz przy rynnie magazynu. Po niej wejdę na dach!'); }, 2000); }), null),
       use: () => F.docksAlert && F.watchMoved ? 'Przy dźwigu stoi teraz wartownik. Zostaje drabina.' : F.hookDown ? climbRoof(770) : 'Najpierw trzeba opuścić hak — dźwignią.' },
     { n: 'brama', r: [1600, 520, 230, 350], look: 'Brama od środka. Za nią wartownia.', exit: () => say('hero', F.lenaDocks ? 'Nie wracamy. Strass jest w magazynie.' : 'Wartownik zaraz wróci. Nie tędy!') }
   ].filter(Boolean)
 };
+const craneLever = () => ROOMS.docks.hs().find(h => h && h.n === 'dźwig').pull();
 function grappleUp() {
   if (watchHere()) return 'Wartownik stoi pod drabiną — zobaczyłby, jak rzucam.';
   busy = true;

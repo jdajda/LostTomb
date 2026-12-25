@@ -66,7 +66,7 @@ const ROOMS = {
       F.part0 && F.musSeen >= 1 && { n: 'gazeta', r: [845, 660, 125, 44], w: [900, 905], take: 'Niech Dominika też ją przeczyta. Choć chyba już czytała.',
         look: () => { F.paperRead = 1; return F.musSeen >= 3 ? '„The Egyptian Gazette”, przedruk z Londynu: „Nocne włamanie do Muzeum Brytyjskiego. Policja szuka mężczyzny w kapeluszu i rudowłosej kobiety. Strażnicy widzieli ich kilka razy”. Rysopis jest… zbyt dokładny.' : '„The Egyptian Gazette”, przedruk z Londynu: „Nocne zamieszanie w Muzeum Brytyjskim. Policja nie potwierdza kradzieży”. Na szczęście bez rysopisów.'; } },
       { n: 'ślady na piasku', r: [980, 860, 460, 180], w: [1180, 960], look: () => { F.prints = 1; addNote('prints'); act('examine'); return 'Odciski butów z ćwiekami. Wojskowe. Ktoś kręcił się tu w nocy.'; }, take: 'Śladów nie zabiorę. Ale zapamiętam.' },
-      { n: 'wykop', r: [1460, 830, 230, 120], w: [1560, 980], look: 'Nasz wykop sondażowy. Trzy tygodnie pracy, dwie skorupy i jeden skorpion.', use: 'Wykop jest gotowy. Teraz liczy się wejście.' },
+      { n: 'wykop', r: [1460, 830, 230, 120], w: [1560, 980], look: 'Nasz wykop sondażowy. Dwie skorupy i jeden skorpion.', use: 'Wykop jest gotowy. Teraz liczy się wejście.' },
       F.gateOpen ? { n: 'wejście do grobowca', r: [1390, 400, 190, 400], w: [1480, 830], exit: () => !F.ropeT ? say('hero', 'Lina z hakiem leży w skrzyni z narzędziami. W grobowcu bez niej ani rusz — wezmę ją.') : !has('lamp') ? say('hero', 'Bez światła nie zrobię tam ani kroku. Lampa stoi na stole.') : F.part0 && !F.lampLit ? say('hero', 'Lampa jest zgaszona. Potrzebuję ognia — może zapałki z Londynu jeszcze się do czegoś przydadzą?') : go('ante'), look: 'Ciemność pachnie kurzem sprzed trzech tysięcy lat.' }
         : { n: 'wejście do grobowca', r: [1290, 330, 290, 470], w: [1440, 840], look: () => { addNote('gate'); return 'Nad wejściem wyryto: „Otworzy się przed tym, kto zna drogę słońca”. Kamienne wrota ani drgną.'; }, push: 'Wrota ważą kilka ton. Musi być jakiś mechanizm.', open: 'Nie ma klamki. Jest za to inskrypcja i coś przy prawej kolumnie.', pull: 'Nie ma za co złapać.' },
       F.panelDug ? { n: 'kamienny panel', r: [1580, 460, 70, 210], w: [1560, 840], look: 'Panel z trzema obrotowymi gniazdami symboli.', use: () => F.gateOpen ? 'Mechanizm już zadziałał.' : puzzle('panel'), push: () => F.gateOpen ? 'Mechanizm już zadziałał.' : puzzle('panel') }
@@ -77,12 +77,14 @@ const ROOMS = {
   ante: {
     title: 'Przedsionek grobowca', floor: [820, 1040, 200, 1760], sc: [.8, 1], mood: 'explore', amb: 'torch', dark: () => F.brazier ? .45 : .86, step: 'stepStone',
     from: { camp: [260, 960, 1], stars: [960, 850, 1] },
+    npcs: () => [{ id: 'lena', x: 1090, y: 965, s: .95, svg: lenaSvg }],
     hs: () => [
+      { n: 'Dominika', r: [1030, 625, 120, 340], w: [940, 965], npc: 'lena', talk: talkLenaTomb, look: 'Dominika z notesem w ręku. Przepisuje każdy znak ze ścian.' },
       { n: 'wyjście do obozu', r: [0, 260, 170, 530], w: [210, 950], exit: () => go('camp'), look: 'Tamtędy wraca się do obozu.' },
       { n: 'palenisko', r: [490, 800, 180, 150], w: [700, 960], look: () => F.brazier ? 'Płonie jasno. Kapłani wiedzieli, co robią.' : 'Zgaszone palenisko. W misie wciąż jest stary olej.', use: () => F.brazier ? 'Już płonie.' : 'Czym miałbym je zapalić? Krzesiwem z pyłu?',
         with: { lamp: () => F.brazier ? 'Już płonie.' : (act('use', () => { F.brazier = 1; fx('fire'); render(); say('hero', 'Olej zajął się od razu! Teraz widzę całą salę.'); }), null) } },
       { n: 'płaskorzeźby', r: [400, 300, 300, 310], w: [560, 930], look: () => { if (!F.brazier) return 'Za ciemno. Widzę tylko zarys postaci.'; addNote('relief'); act('examine'); return 'Trzy postacie pod gwiazdami. Napis: „Sah kroczy najszerszym kręgiem nieba. Sopdet, która o świcie budzi słońce, idzie tuż za nim — o jeden krąg bliżej środka”. Sopdet to Syriusz… a Sah — Orion. Na niebie Syriusz rzeczywiście wschodzi zaraz po Orionie.'; } },
-      { n: 'nisze w ścianie', r: [1260, 330, 300, 190], w: [1400, 900], look: () => !F.brazier ? 'Trzy ciemne nisze. Nie widzę, co w nich jest.' : !F.medT ? 'W środkowej niszy coś błyszczy!' : 'Stare dzbanki. Nic cennego.',
+      { n: 'nisze w ścianie', r: [1260, 330, 300, 190], w: [1400, 900], look: () => !F.brazier ? 'Trzy ciemne nisze. Nie widzę, co w nich jest.' : !F.medT ? 'We wszystkich trzech niszach coś błyszczy. W każdej stoi kamienny kartusz z imieniem króla.' : 'Stare dzbanki. Nic cennego.',
         take: () => !F.brazier ? 'Nie będę wkładał ręki w ciemność. Tam mogą być skorpiony.' : !F.medT ? (F.part0 ? puzzle('niches') : pick('medal', 'medT', 'Złoty medalion z promienistym słońcem!')) : 'Dzbanki niech zostaną.' },
       !F.shardT && { n: 'skorupy ceramiki', r: [1290, 900, 190, 80], w: [1380, 1000], look: 'Skorupy rozbitego naczynia. Na jednej widać gwiazdy.', take: () => { pick('shard', 'shardT', 'Skorupa z trzema gwiazdami i napisem. Zapiszę to.'); addNote('shard'); return null; } },
       F.doorOpen ? { n: 'przejście do sali gwiazd', r: [780, 270, 360, 530], w: [960, 850], exit: () => go('stars'), look: 'Za wrotami widać sklepienie pełne gwiazd.' }
@@ -93,7 +95,9 @@ const ROOMS = {
   stars: {
     title: 'Sala mapy gwiazd', floor: [830, 1040, 120, 1800], sc: [.8, 1], mood: 'explore', amb: 'torch', dark: .5, step: 'stepStone',
     from: { ante: [320, 960, 1], tomb: [960, 860, 1] },
+    npcs: () => [{ id: 'lena', x: 1300, y: 965, s: .95, svg: lenaSvg }],
     hs: () => [
+      { n: 'Dominika', r: [1240, 625, 120, 340], w: [1150, 965], npc: 'lena', talk: talkLenaTomb, look: 'Dominika zadziera głowę i liczy gwiazdy na sklepieniu.' },
       { n: 'powrót do przedsionka', r: [60, 330, 180, 470], w: [260, 950], exit: () => go('ante'), look: 'Tędy wraca się do przedsionka.' },
       { n: 'urny', r: [280, 640, 200, 170], w: [470, 950], look: () => F.urnOpen ? (F.scrollT ? 'Puste urny.' : 'W otwartej urnie leży zwój papirusu.') : 'Dwie urny. Jedna jest zamknięta pokrywą.',
         open: () => F.urnOpen ? 'Już otwarta.' : (act('use', () => { F.urnOpen = 1; fx('stone'); render(); say('hero', 'W środku jest zwój papirusu!'); }), null),
@@ -107,12 +111,13 @@ const ROOMS = {
   tomb: {
     title: 'Komnata zaginionego grobowca', floor: [860, 1040, 320, 1730], sc: [.82, 1], mood: () => F.sealed ? 'tense' : 'explore', amb: 'torch', dark: .4, step: 'stepStone',
     from: { stars: [420, 960, 1], guards: [1680, 900, -1] },
-    npcs: () => F.rivalHere ? [{ id: 'soldier', x: 130, y: 880, s: .85, svg: soldierSvg }, { id: 'soldier2', x: 300, y: 900, s: .88, svg: soldierSvg }, { id: 'rival', x: 500, y: 940, s: .95, svg: rivalSvg }] : [],
+    npcs: () => [{ id: 'lena', x: 1560, y: 985, s: .95, svg: lenaSvg }, ...(F.rivalHere ? [{ id: 'soldier', x: 130, y: 880, s: .85, svg: soldierSvg }, { id: 'soldier2', x: 300, y: 900, s: .88, svg: soldierSvg }, { id: 'rival', x: 500, y: 940, s: .95, svg: rivalSvg }] : [])],
     hs: () => [
+      { n: 'Dominika', r: [1500, 645, 120, 340], w: [1410, 985], npc: 'lena', talk: talkLenaTomb, look: 'Dominika nie odrywa wzroku od złotego sarkofagu.' },
       { n: F.sealed ? 'zawalone schody' : 'schody do sali gwiazd', r: [60, 300, 240, 520], w: [420, 960], exit: () => F.sealed ? say('hero', 'Kamienne bloki zasypały schody aż po sufit. Tędy nie wyjdę.') : go('stars'), look: () => F.sealed ? 'Zawalone schody. Ludzie Strassa wysadzili strop — kamienne bloki zasypały przejście aż po sklepienie. Solidna robota, niestety.' : 'Schody do sali gwiazd.' },
       { n: 'złoty sarkofag', r: [720, 590, 480, 270], w: [960, 960], look: () => { F.curse = 1; addNote('curse'); act('examine'); return 'Na boku sarkofagu: „Szkatuła, która opuści krainę zmarłych, nie zazna spokoju — ani ten, kto ją niesie”.'; }, open: 'Nie zakłócę spoczynku faraona. Archeologia to nie rabunek.', push: 'Waży tyle co parowóz.', take: 'Muzeum by się ucieszyło, ale moje plecy nie.' },
       { n: F.crystalT ? 'pusty relikwiarz' : 'relikwiarz ze szkatułą', r: [1250, 560, 220, 300], w: [1300, 960], look: () => F.crystalT ? 'Pusty relikwiarz.' : 'Hebanowa szkatuła okuta złotem. Szkatuła Neferkaresa! Legenda okazała się prawdą.',
-        take: () => F.crystalT ? 'Pusto.' : (act('pickup', () => { F.crystalT = 1; give('crystal'); render(); act('examine'); say('hero', 'Szkatuła Neferkaresa… Bez zamka, bez zawiasów. Co kryjesz w środku?', rivalArrives); }), null) },
+        take: () => F.crystalT ? 'Pusto.' : (busy = true, act('pickup', () => { F.crystalT = 1; give('crystal'); render(); act('examine'); say('hero', 'Szkatuła Neferkaresa… Bez zamka, bez zawiasów. Co kryjesz w środku?', rivalArrives); }), null) },
       { n: 'malowidło kapłana', r: [1450, 300, 170, 260], w: [1560, 950], look: () => { addNote('mural'); act('examine'); return 'Kapłan sięga do uchwytu pochodni zawieszonego wysoko pod sklepieniem — długim kijem z hakiem. Dziwna scena jak na malowidło grobowe.'; } },
       { n: 'uchwyt pochodni', r: [1650, 130, 110, 230], w: [1660, 930], look: () => F.leverPulled ? 'Uchwyt opadł w dół. Mechanizm kapłanów zadziałał.' : 'Brązowy uchwyt z płonącą pochodnią, wysoko pod sklepieniem. Trochę się chwieje… ale ręką nie sięgnę.', take: 'Pochodnię zostawię. Mam lampę. Zresztą i tak nie sięgnę.',
         pull: () => F.leverPulled ? 'Już pociągnięty.' : 'Za wysoko — nie dosięgnę. Gdybym tak mógł czymś o niego zahaczyć…', push: 'Nawet na palcach nie dosięgnę.',
@@ -123,8 +128,10 @@ const ROOMS = {
   },
   guards: {
     title: 'Komnata strażników', floor: [920, 1040, 120, 1800], sc: [.85, 1], mood: 'tense', amb: 'torch', dark: .5, step: 'stepStone',
-    from: { tomb: [220, 990, 1] },
+    from: { tomb: [330, 990, 1] },
+    npcs: () => [{ id: 'lena', x: 175, y: 1005, s: .95, svg: lenaSvg }],
     hs: () => [
+      { n: 'Dominika', r: [115, 665, 120, 340], w: [300, 1000], npc: 'lena', talk: talkLenaTomb, look: 'Dominika przygląda się posągom. Na wszelki wypadek nie stoi przed żadną włócznią.' },
       { n: 'powrót do komnaty', r: [0, 300, 100, 640], w: [180, 990], exit: () => go('tomb'), look: 'Tamtędy przyszedłem.' },
       { n: 'inskrypcja strażników', r: [60, 340, 200, 220], w: [300, 980], look: () => { addNote('guards'); act('examine'); return 'Skrajni patrzą do środka szeregu. Drugi patrzy na pielgrzyma przed sobą. Trzeci patrzy na drugiego. Żaden nie odwraca się plecami.'; } },
       { n: 'posągi strażników', r: [330, 420, 1230, 480], w: [960, 1000], look: 'Czterej kamienni strażnicy z włóczniami. Stoją na obrotowych cokołach.', push: () => F.guardsOpen ? 'Stoją tak, jak trzeba.' : puzzle('guards'), use: () => F.guardsOpen ? 'Stoją tak, jak trzeba.' : puzzle('guards'), take: 'Każdy waży tyle co słoń.' },
@@ -186,13 +193,13 @@ function talkLena() {
       ...(!F.tabletRead ? [['lena', F.tabletDug ? 'A ta tabliczka, którą znalazłeś? Przyjrzyj się jej dobrze.' : 'Starożytni zostawiali takie znaki na kamieniu. Rozejrzyj się po obozie — piasek tu niejedno chowa.', 'n']] : []),
       ['lena', 'Przynieś mi coś konkretnego, to przeczytam ci resztę znaków.', 'h']] },
     { t: 'Widziałaś ślady butów przy wykopie?', if: () => F.prints && !F.askPrints, lines: [['lena', 'Widziałam. Buty z ćwiekami. W wiosce mówią, że przyjechał tu von Strass z „przyjaciółmi” w mundurach.', 'f'], ['hero', 'Strass. Oczywiście. Ten człowiek ma nos do cudzych odkryć.', 'w']], then: () => { F.askPrints = 1; } },
-    { t: 'Wchodzę do środka.', if: () => F.gateOpen, lines: [['lena', 'Zostanę przy radiu. Weź lampę i, na litość boską, wróć w jednym kawałku.', 'n'], ['hero', 'Zawsze wracam. Czasem tylko trochę później.', 'h']] },
+    { t: 'Wchodzę do środka.', if: () => F.gateOpen, lines: [['lena', 'Idę z tobą. Ktoś musi czytać hieroglify, zanim wpadniesz w pułapkę. Weź lampę.', 'n'], ['hero', 'Panie przodem. Choć w grobowcach raczej ja.', 'h']] },
     { t: 'Na razie to wszystko.', end: true, lines: [['lena', 'Idź już. Słońce nie będzie czekać.', 'h']] }
   ]);
 }
 function talkLenaEnd() {
   dialog('lena', () => [
-    { t: 'Dominika! Strass ucieka ze szkatułą!', if: () => !F.endA, lines: [['lena', 'Adam! Żyjesz! Widziałam z namiotu, jak ładują skrzynię na pierwszą ciężarówkę. Ruszyli na północ.', 'f'], ['lena', 'Przez radio złapałam ich rozmowę: w porcie w Aleksandrii czeka statek. Wypływa o zachodzie słońca.', 'n'], ['hero', 'Jeśli Strass wejdzie na pokład, szkatuła przepadnie na zawsze.', 'w']], then: () => { F.endA = 1; } },
+    { t: 'Strass ucieka ze szkatułą!', if: () => !F.endA, lines: [['lena', 'Widzę! Pierwsza ciężarówka już rusza na północ, ze skrzynią na pace.', 'f'], ['lena', 'Radio w namiocie wciąż gra — złapałam ich rozmowę: w porcie w Aleksandrii czeka statek. Wypływa o zachodzie słońca.', 'n'], ['hero', 'Jeśli Strass wejdzie na pokład, szkatuła przepadnie na zawsze.', 'w']], then: () => { F.endA = 1; } },
     { t: 'Jak ich dogonimy?', if: () => F.endA && !F.endB, lines: [['lena', 'Samochodem. Stoi tam, przed namiotem — rano zalałam bak do pełna.', 'n'], ['lena', 'Nie jedź główną drogą, tam będą jego ludzie. Stary trakt karawan prowadzi prosto na północ: przez Wąwóz Szakali, mostem nad Nilem, przez Deltę aż do portu.', 'n'], ['lena', 'Musimy ich zatrzymać, zanim dojadą do portu. Nasz samochód jest mniejszy, ale twardy jak skała — taranuj ich, aż zjadą z drogi.', 'f'], ['lena', 'Tylko uważaj na kamienie i dziury, a na moście trzymaj się środka.', 'n'], ['hero', 'Ty czytasz mapę, ja prowadzę.', 'h'], ['lena', 'Umowa stoi. Wsiadaj!', 'h']], then: () => { F.endB = 1; render(); addNote('chase'); } },
     { t: 'Jedźmy! (wsiądź do samochodu)', if: () => F.endB, end: true, lines: [['lena', 'Trzymaj kapelusz!', 'h']], then: () => setTimeout(carGo, 300) },
     { t: 'Na razie to wszystko.', end: true, lines: [['lena', F.endB ? 'Na co czekasz? Samochód stoi przed namiotem!' : 'Adamie, nie ma czasu!', 'f']] }
@@ -215,18 +222,23 @@ function carGo() {
 }
 function arriveCamp2() {
   F.trucksT = Date.now(); render(); busy = true;
-  setTimeout(() => talkSeq([['hero', 'Powietrze! Słońce!', 'h'], ['hero', 'A to… ciężarówki Strassa! Odjeżdżają ze szkatułą!', 'w'], ['lena', 'Adam! Tutaj!', 'f'],
+  setTimeout(() => talkSeq([['hero', 'Powietrze! Słońce!', 'h'], ['lena', 'Wyszliśmy… Żyjemy!', 'h'], ['hero', 'A to… ciężarówki Strassa! Odjeżdżają ze szkatułą!', 'w'],
     ...(F.part0 && !F.tel2 ? [['boy', 'Doktor Rawicz! Doktor Rawicz! Telegraf z Edynburga! Biegłem całą drogę!', 'h'], ['hero', 'Longhorn…? Dzięki, mały. Masz piastra.', 'n']] : [])],
     () => { if (F.part0 && !F.tel2) { F.tel2 = 1; give('telegram2'); addNote('longhornTel'); say('hero', '„Nie szkatułę ukryto w grobowcu, lecz klucz do niej… Strass nigdy nie jeździł jednym samochodem. Pilnujcie pleców.” Przeczytam resztę po drodze.'); } busy = false; save(); }), 800);
 }
 
+// Dominika w grobowcu: podpowiada jak przycisk „Podpowiedź” (bez liczenia podpowiedzi)
+function talkLenaTomb() {
+  const h = typeof hint === 'function' ? hint() : '';
+  say('lena', F.rivalHere ? '(szeptem) Nie teraz, Adamie…' : h ? 'Myślę, że… ' + h.charAt(0).toLowerCase() + h.slice(1) : 'Idź pierwszy. Ja trzymam lampę.');
+}
 /* ---------- Przerywnik: rywal ---------- */
 function rivalArrives() {
   busy = true;
   setTimeout(() => {
     F.rivalHere = 1; render(); fx('stepStone'); A.setMood('tense');
     act('surprised');
-    talkSeq([['rival', 'Doktorze Rawicz. Jak zwykle o krok przede mną. I jak zwykle o krok za późno.'], ['hero', 'Strass. Zgubił pan drogę do muzeum?', 'w']], () => {
+    talkSeq([['rival', 'Doktorze Rawicz. Jak zwykle o krok przede mną. I jak zwykle o krok za późno.'], ['lena', 'Strass… Skąd on się tu wziął?!', 'f'], ['rival', 'Pani doktor. Proszę się nie ruszać — moi ludzie są nerwowi.', 'n'], ['hero', 'Strass. Zgubił pan drogę do muzeum?', 'w']], () => {
       dialog('rival', () => [
         { t: 'Kto tym razem płaci za pańskie wycieczki?', end: true, lines: [['rival', 'Ludzie, którzy wierzą, że przeszłość może zapewnić przyszłość. Ja wierzę w ich pieniądze.', 'm']], then: rivalTakes },
         { t: 'Ta szkatuła należy do muzeum w Kairze.', end: true, lines: [['rival', 'Muzea to cmentarze, doktorze. Ja daję przedmiotom drugie życie.', 'm']], then: rivalTakes },
@@ -244,7 +256,7 @@ function rivalTakes() {
         ...(F.curse ? [['hero', 'Czytał pan inskrypcję na sarkofagu?', 'w'], ['rival', 'Przesądy, doktorze. Zostawiam je panu.', 'm']] : []),
         ['rival', 'Zawalić schody.']], () => {
         F.rivalHere = 0; F.sealed = 1; render(); fx('rumble'); shake();
-        talkSeq([['hero', 'Świetnie. Po prostu świetnie.', 'w'], ['hero', 'Kapłani nie zamykali się tu na wieczność. Musieli mieć drugie wyjście.', 'n']], () => { busy = false; save(); });
+        talkSeq([['lena', 'Zasypał nas! Adamie, jesteśmy tu zamknięci…', 'f'], ['hero', 'Świetnie. Po prostu świetnie.', 'w'], ['hero', 'Kapłani nie zamykali się tu na wieczność. Musieli mieć drugie wyjście.', 'n'], ['lena', 'Malowidło kapłana… On sięga do czegoś pod sklepieniem. Spójrz.', 'n']], () => { busy = false; save(); });
       });
     });
   };
@@ -303,7 +315,7 @@ ROOMS.amen = {
   npcs: () => !F.ambush ? [{ id: 'lena', x: 560, y: 960, s: .97, svg: lenaSvg }]
     : [{ id: 'soldier', x: 150, y: 900, s: .86, svg: soldierSvg }, { id: 'soldier2', x: 400, y: 930, s: .9, svg: soldierSvg },
       { id: 'lena', x: 470, y: 960, s: .97, svg: lenaSvg },
-      F.burnt ? { id: 'ash', x: 1300, y: 960, s: .96, svg: ashSvg } : { id: 'rival', x: F.handed ? 1300 : 760, y: 950, s: .96, svg: F.beam ? rivalBurnSvg : F.handed ? (x, y, s) => rivalSvg(x, y, s, 1) : rivalSvg }],
+      F.burnt ? { id: 'ash', x: 1300, y: 960, s: .96, svg: ashSvg } : { id: 'rival', x: F.handed ? 1300 : 760, y: 950, s: .96, svg: F.burning ? rivalBurnSvg : F.beam ? rivalGlowSvg : F.handed ? (x, y, s) => rivalSvg(x, y, s, 1) : rivalSvg }],
   hs: () => [
     { n: 'Dominika', r: F.ambush ? [410, 620, 130, 350] : [500, 620, 130, 350], w: F.ambush ? [640, 960] : [720, 960], npc: 'lena', talk: F.ambush ? talkLenaHeld : talkLenaAmen,
       look: F.ambush ? 'Żołnierz trzyma Dominikę za ramię. Dominika patrzy na mnie, potem znacząco w górę, na ściany.' : 'Dominika nie może oderwać wzroku od malowideł.' },
@@ -465,10 +477,12 @@ function finale() {
       ['rival', 'Czuję… czuję tę moc! Płynie przez moje ręce!', 'm'],
       ['rival', 'Jestem bogiem! JESTEM BOGIEM!', 'm']], () => {
       // kilka sekund w promieniu — kryształ rozgrzewa się do białości
-      fx('fire'); shake(); setTimeout(() => fx('fire'), 500); setTimeout(() => { fx('fire'); shake(); }, 1100);
+      // dopiero teraz kryształ zamienia światło w ogień: krzyk i płomienie
+      F.burning = 1; render(); fx('fire'); shake(); setTimeout(() => fx('fire'), 500); setTimeout(() => { fx('fire'); shake(); }, 1100);
+      const t0b = Date.now();
       talkSeq([['rival', 'Gorący… Za gorący! Nie mogę go puścić! AAAAAA!', 'n'],
-        ['lena', 'Strass, puść go! Puść!', 'f']], () => {
-      F.burnt = 1; F.scarabT = 1; give('scarab'); render(); act('pickup'); addNote('sunpower');
+        ['lena', 'Strass, puść go! Puść!', 'f']], () => setTimeout(() => {
+      F.burning = 0; F.burnt = 1; F.scarabT = 1; give('scarab'); render(); act('pickup'); addNote('sunpower');
       talkSeq([['hero', '(Blask gaśnie. Tam, gdzie stał Strass, zostały tylko popiół, smuga dymu… i skarabeusz na posadzce.)', 'w'],
         ['lena', 'On… spłonął. Trzymał go w samym promieniu. Jak na ostatnim malowidle.', 'f'],
         ['hero', 'Kryształ skarabeusza skupia słońce jak szkło powiększające. Trzy lustra zbierają pierwszy promień, a kamień robi z niego ogień.', 'n'],
@@ -476,7 +490,7 @@ function finale() {
         ['hero', 'I swoją własną. Kto im się sprzeciwił, musiał o świcie wziąć skarabeusza w ręce. „Sąd Ra”. Strass sam poprosił o wyrok.', 'w'],
         ['lena', 'Adamie, ściany się ruszają! Lustra uruchomiły mechanizm — komora się zamyka!', 'f'],
         ['hero', 'Owinę skarabeusza chustą — jeszcze parzy. Biegiem!', 'h']], () => { fx('rumble'); shake(); startEscape(); });
-      });
+      }, Math.max(0, 5600 - (Date.now() - t0b)))); // płomienie muszą zdążyć się dopalić
     });
   });
 }

@@ -29,7 +29,7 @@ Object.assign(ITEMS, {
 });
 Object.assign(NOTES, {
   photos: '<b>Papirus Drogi (Londyn):</b> gęsto zapisany hieroglifami arkusz. Prawa krawędź urwana — ciąg dalszy na innym arkuszu.',
-  reading: '<b>Odczyt Longhorna (Droga + Gwiazdy):</b> „Gdy Sopdet (Syriusz) wschodzi przed słońcem, idź drogą zachodu, wzdłuż wyschniętej wody, ku górze o dwóch rogach. Tam, gdzie Oko zachodzącego słońca dotyka skały, Neferkares, umiłowany przez Maat, złożył szkatułę życia, która prowadzi do źródła jego mocy. Szkatułę ukryto w…” — tu tekst się urywa.',
+  reading: '<b>Odczyt Longhorna (Droga + Gwiazdy):</b> „Gdy Sopdet (Syriusz) wschodzi przed słońcem, idź drogą zachodu, wzdłuż wyschniętej wody, ku górze o dwóch rogach. Tam, gdzie Oko zachodzącego słońca dotyka skały, Neferkares, umiłowany przez Maat, złożył szkatułę życia, która prowadzi do źródła jego mocy. Szkatułę ukryto w…” — tu tekst się urywa.<br>Na marginesie Longhorn dopisał: <i>imię Neferkaresa w kartuszu to trzy znaki — słońce Ra, pióro Maat i skarabeusz odrodzenia. Strzeż się fałszywych imion. A „Oko słońca” kapłani pisali trzema znakami, zawsze w tej kolejności: oko, usta, chleb.</i>',
   turin: '<b>Telegram z Turynu:</b> skradziono Papirus Gwiazd. Złodziej w białym garniturze. Kolega Longhorna przysłał wcześniej jego fotografię — lewa krawędź urwana.',
   ani: '<b>Papirus Aniego (Muzeum Brytyjskie, EA 10470):</b> karty 38 brak w katalogu, „ex. mag.” — wycofana do magazynu.',
   three: '<b>Trzy arkusze:</b> Droga i Gwiazdy to dwa kawałki jednego zwoju. Dalszy ciąg — miejsce ukrycia szkatuły — jest na karcie 38 Papirusu Aniego w Muzeum Brytyjskim. Strass ma oba oryginały — przyjdzie po trzeci.',
@@ -415,7 +415,7 @@ function passGuard() {
 ROOMS.gallery = {
   title: () => F.bmNight ? 'Galeria Egipska nocą' : 'Galeria Egipska', wide: 5760, floor: [880, 1040, 80, 5680], sc: [.84, .96], mood: 'museum', amb: null, dark: () => F.bmNight ? .8 : 0, step: 'stepStone',
   from: { curator: [5140, 960, -1], archive: [2420, 960, 1], bmfront: [200, 960, 1] }, start: [200, 960, 1],
-  npcs: () => [...(F.bmNight || F.guardX < 120 ? [] : [{ id: 'guard2', x: F.guardX || 1000, y: 900, s: .84, svg: guardSvg }]), { id: 'lena', x: F.lenaX || (F.bmNight ? 2700 : 560), y: 975, s: .93, svg: lenaSvg }],
+  npcs: () => [...(F.bmNight || F.guardX < 120 ? [] : [{ id: 'guard2', x: F.guardX || 1000, y: 900, s: .84, svg: guardSvg, walk: F.npcWalk ? F.guardX / 20 : null }]), { id: 'lena', x: F.lenaX || (F.bmNight ? 2700 : 560), y: 975, s: .93, svg: lenaSvg, walk: F.npcWalk ? F.lenaX / 20 + 1.6 : null }],
   hs: () => {
     const N = F.bmNight, L = [
       { n: 'Dominika', r: [(F.lenaX || (N ? 2700 : 560)) - 60, 640, 120, 340], w: [(F.lenaX || (N ? 2700 : 560)) + 130, 975], npc: 'lena', talk: talkLenaGallery, look: N ? 'Dominika trzyma latarkę jak pistolet. Bardzo pewnie.' : 'Dominika udaje zwiedzającą. Za dobrze jej to wychodzi.' },
@@ -436,25 +436,25 @@ ROOMS.gallery = {
         open: () => F.featherT ? 'Już otwarta.' : 'Zamknięta na kluczyk.', take: () => F.featherT ? 'Pióro już mam.' : 'Gablota jest zamknięta.',
         with: { keyMaat: () => { if (!N) return 'Nie przy strażniku.'; if (F.featherT) return 'Już otwarta.'; take0('keyMaat'); return pick('feather', 'featherT', 'Klik. Pióro Maat — lekkie jak oddech.'); } } },
       { n: 'posąg Thota', r: [3790, 460, 240, 420], look: 'Thot z głową ibisa, skryba bogów. W dłoniach paleta. Oko Horusa „spogląda na Thota” — patrzy w tę stronę.' },
-      { n: 'gablota ze zwierzętami', r: [4400, 620, 360, 300], w: [4580, 960], look: () => F.eyeBT ? 'Mumie kotów i urny kanopskie. Szyba uchylona.' : 'Mumie kotów, urny kanopskie… Szyba jest uchylona, a między mumiami leży kawałek kamienia.',
-        take: () => !N ? 'Nie przy strażniku.' : F.eyeBT ? 'Kotom więcej nie zabieram.' : pick('eyeB', 'eyeBT', 'Kamienna spirala. Wygląda jak ogon Oka Horusa.'), open: 'Szyba już jest uchylona.' },
+      { n: 'gablota ze zwierzętami', r: [4400, 620, 360, 300], w: [4580, 960], look: 'Mumie kotów i urny kanopskie. Koty patrzą na mnie z wyrzutem.', take: 'Kotom niczego nie zabieram.', open: 'Szyba jest przyklejona na stałe.' },
       { n: 'drzwi kustosza', r: [5050, 470, 180, 390], w: [5140, 960], look: 'Pokój kustosza. Zamknięty.', open: openCurator, use: openCurator, exit: () => F.curOpen ? go('curator') : openCurator() },
-      { n: 'magazyn B', r: [5400, 470, 200, 390], w: [5500, 960], look: () => F.magOpen ? 'Regał 38 pusty. Na półce kartka: „Pod okiem Anubisa. — W.”' : 'Magazyn B. Żelazne drzwi.',
-        open: () => F.magOpen ? 'Już otwarty.' : 'Zamknięty na solidny zamek.', with: { keyB: () => { if (!N) return 'Nie przy strażniku.'; F.magOpen = 1; take0('keyB'); fx('metal'); render(); addNote('magB'); return 'Regał z numerem 38 — pusty. Na półce kartka: „Pod okiem Anubisa. — W.” Ktoś przeniósł kartę dawno temu.'; } } },
+      { n: 'magazyn B', r: [5400, 470, 200, 390], w: [5500, 960], look: () => F.magOpen ? 'Regał 38 pusty — został na nim tylko ślad po teczce i kartka: „Pod okiem Anubisa. — W.”' : 'Magazyn B. Żelazne drzwi. Tu według katalogu trafiła karta 38.',
+        open: () => F.magOpen ? 'Już otwarty.' : 'Zamknięty na solidny zamek. Klucz musi mieć kustosz.', with: { keyB: () => { if (!N) return 'Nie przy strażniku.'; F.magOpen = 1; take0('keyB'); fx('metal'); render(); addNote('magB');
+          give('eyeB'); F.eyeBT = 1; return 'Regał 38 — pusty. Ktoś zabrał kartę dawno temu. Na półce leży kartka „Pod okiem Anubisa. — W.”, a przy niej kamienna spirala: ogon Oka Horusa. W. zostawił ją dla tego, kto przyjdzie po kartę.'; } } },
       F.passage && { n: 'tajne przejście', r: [2380, 470, 140, 390], w: [2420, 960], look: 'Wąskie schody w dół, do ciemności.', exit: () => fadeScene(() => { go('archive'); arriveArchive(); }) }
     ];
     if (!N) L.push({ n: 'strażnik', r: [940, 570, 120, 330], w: [1140, 960], npc: 'guard2', talk: () => dialog('guard2', () => [{ t: 'Gdzie jest toaleta?', lines: [['guard2', 'W holu, sir. I proszę się pośpieszyć — robię ostatni obchód. Zaglądam za każdy sarkofag.', 'n']] }, { t: 'Nic, dziękuję.', end: true, lines: [] }]), look: 'Strażnik robi obchód i zagląda za każdy sarkofag.' });
     return L.filter(Boolean);
   }
 };
-NOTES.magB = '<b>Magazyn B:</b> regał 38 pusty. Kartka: „Pod okiem Anubisa. — W.”';
+NOTES.magB = '<b>Magazyn B:</b> regał 38 pusty. Kartka: „Pod okiem Anubisa. — W.” i kamienna spirala — ogon Oka Horusa. Karta 38 jest gdzieś pod wagą Anubisa.';
 function arriveGallery() {
   if (F.bmNight) return;
   busy = true; setTimeout(() => talkSeq([['guard2', 'Ostatni obchód! Galeria zamyka się za dziesięć minut!', 'n'], ['lena', '(Szeptem) Trzeba się gdzieś schować. On zagląda wszędzie.', 'f']], () => { busy = false; save(); }), 500);
 }
 function talkLenaGallery() {
   dialog('lena', () => F.bmNight ? [
-    { t: 'Od czego zaczynamy?', lines: [['lena', !F.curOpen ? 'Od pokoju kustosza na końcu galerii. Kartoteka powie, gdzie jest karta 38.' : !F.scaleOk ? 'Karta katalogowa mówi: „waga Maat”. Anubis waży serce z piórem Maat.' : !F.eyeDone ? 'Złóż Oko Horusa na płycie. Brakujące kawałki? Sprawdź sarkofag i gablotę ze zwierzętami.' : 'Schody za sarkofagami. Chodźmy.', 'n']] },
+    { t: 'Od czego zaczynamy?', lines: [['lena', !F.curOpen ? 'Od pokoju kustosza na końcu galerii. Kartoteka powie, gdzie jest karta 38.' : !F.scaleOk ? 'Karta katalogowa mówi: „waga Maat”. Anubis waży serce z piórem Maat.' : !F.eyeDone ? 'Złóż Oko Horusa na płycie. Brakujące kawałki? Jeden w otwartym sarkofagu. A klucz od kustosza — magazyn B, regał 38. Może coś tam zostało.' : 'Schody za sarkofagami. Chodźmy.', 'n']] },
     { t: 'Narysuj mi Oko Horusa.', if: () => F.scaleOk && !NOTEBOOK.includes('eye'), lines: [['lena', 'Proszę. Brew u góry, źrenica w środku, kąciki po bokach, a pod spodem łza i spiralny ogon. Zapisałam ci w notatniku.', 'h']], then: () => addNote('eye') },
     { t: 'Nic.', end: true, lines: [] }
   ] : [
@@ -470,11 +470,11 @@ function hideInSala() {
     // strażnik i Dominika odchodzą w stronę holu; Adam w tym czasie wślizguje się do Sali 61
     F.guardX = 1000; const away = setInterval(() => {
       if (room !== 'gallery' || F.bmNight) return clearInterval(away);
-      F.guardX -= 28; F.lenaX = F.guardX - 90; render();
-      if (F.guardX < 120) { clearInterval(away); F.lenaX = 60; render(); }
-    }, 60);
+      F.npcWalk = 1; F.guardX -= 14; F.lenaX = F.guardX - 90; render();
+      if (F.guardX < 120) { clearInterval(away); F.npcWalk = 0; F.lenaX = 60; render(); }
+    }, 40);
     setTimeout(() => walk(780, 960, () => { hero.dir = -1; fadeScene(() => {
-      clearInterval(away); F.bmNight = 1; F.lenaX = 2700; F.guardX = 0; give('lamp');
+      clearInterval(away); F.npcWalk = 0; F.bmNight = 1; F.lenaX = 2700; F.guardX = 0; give('lamp');
       cine([{ html: '<h2>Godzina 21:40</h2><p>Muzeum Brytyjskie śpi. Dominika wraca bocznymi schodami — z latarką z kantorka strażnika.</p>', ms: 5500 }], () => {
         go('gallery'); busy = true;
         talkSeq([['lena', 'Jestem. Strażnik pije herbatę w holu i nie ruszy się do rana.', 'h'], ['hero', 'Karta 38. Gdzie zaczynamy?', 'n'], ['lena', 'Pokój kustosza. Na samym końcu galerii.', 'n']], () => { busy = false; save(); });
@@ -750,16 +750,17 @@ function guardBack() {
   guardSeq([['thug', 'So, gnädige Frau, die Leitung ist tot. Kommen Sie morgen wieder.', 'n'], ['lena', '(szeptem) Za wolno, Adamie! Spróbuję jeszcze raz.', 'w']], () => { F.guardAway = 0; F.gateFail = (F.gateFail || 0) + 1; render(); busy = false; save(); }, 9000);
 }
 // postacie w dokach chodzą: pozycje poza F (nie trafiają do zapisu)
-let dockGX = 1720, dockGF = -1, dockLX = null;
-function npcMove(get, set, to, speed, done) {
+let dockGX = 1720, dockGF = -1, dockLX = null; const npcWalking = {};
+function npcMove(get, set, to, speed, done, id) {
+  if (id) npcWalking[id] = 1;
   const iv = setInterval(() => {
-    if (room !== 'docks') return clearInterval(iv);
+    if (room !== 'docks') { if (id) npcWalking[id] = 0; return clearInterval(iv); }
     const x = get(), d = to - x, st = Math.sign(d) * Math.min(Math.abs(d), speed);
-    set(x + st); render(); if (Math.abs(to - get()) < 1) { clearInterval(iv); done && done(); }
+    set(x + st); render(); if (Math.abs(to - get()) < 1) { clearInterval(iv); if (id) npcWalking[id] = 0; render(); done && done(); }
   }, 50);
 }
-const moveG = (to, sp, done) => { dockGF = to < dockGX ? -1 : 1; npcMove(() => dockGX, v => dockGX = v, to, sp, done); };
-const moveL = (to, sp, done) => npcMove(() => dockLX, v => dockLX = v, to, sp, done);
+const moveG = (to, sp, done) => { dockGF = to < dockGX ? -1 : 1; npcMove(() => dockGX, v => dockGX = v, to, sp, done, 'guard'); };
+const moveL = (to, sp, done) => npcMove(() => dockLX, v => dockLX = v, to, sp, done, 'lena');
 function hiddenGuardScene() {
   dockGX = 1760; dockGF = -1; F.guardGate = 1; fx('door'); render();
   // 1. wartownik wchodzi przez furtkę i świeci latarką po nabrzeżu
@@ -791,8 +792,8 @@ ROOMS.docks = {
   title: 'Doki St Katharine', floor: [900, 1040, 120, 1800], sc: [.27, .32], /* postacie małe — hala i statek są duże */ mood: 'museum', amb: 'rain', dark: 0, step: 'stepStone',
   from: { dockgate: [1700, 985, -1] }, start: [1700, 985, -1],
   npcs: () => [
-    ...(F.lenaDocks || dockLX != null ? [{ id: 'lena', x: dockLX != null ? dockLX : 1520, y: 985, s: .31, svg: lenaSvg }] : []),
-    ...(F.guardGate ? [{ id: 'thug', x: dockGX, y: 950, s: .29, svg: (x, y, s) => { const g = thugSvg(x, y, s, { lamp: 1 }); return dockGF < 0 ? `<g transform="translate(${2 * x} 0) scale(-1 1)">${g}</g>` : g; } }] : []),
+    ...(F.lenaDocks || dockLX != null ? [{ id: 'lena', x: dockLX != null ? dockLX : 1520, y: 985, s: .31, svg: lenaSvg, walk: npcWalking.lena ? dockLX / 6 : null }] : []),
+    ...(F.guardGate ? [{ id: 'thug', x: dockGX, y: 950, s: .29, svg: (x, y, s) => { const g = thugSvg(x, y, s, { lamp: 1 }); return dockGF < 0 ? `<g transform="translate(${2 * x} 0) scale(-1 1)">${g}</g>` : g; }, walk: npcWalking.guard ? dockGX / 6 : null }] : []),
     ...(F.lenaDocks && F.docksAlert ? [{ id: 'thug', x: F.watchMoved ? 470 : 1330, y: 945, s: .29, svg: (x, y, s) => thugSvg(x, y, s, { lamp: 1 }) }] : [])],
   hs: () => [
     F.lenaDocks && { n: 'Dominika', r: [1490, 865, 60, 125], w: [1400, 985], npc: 'lena', talk: talkLenaDocks, look: 'Dominika wyciąga aparat. Na dachu będzie potrzebny.' },
@@ -941,7 +942,7 @@ function hint0() {
     [room === 'curator', 'Wróć do galerii.'],
     [room === 'gallery' && !F.scaleOk, 'Połóż pióro Maat na pustej szali wagi Anubisa.'],
     [room === 'gallery' && !F.eyeAT, 'Brakujący kawałek oka leży w otwartym sarkofagu.'],
-    [room === 'gallery' && !F.eyeBT, 'Drugi brakujący kawałek leży w gablocie z mumiami kotów.'],
+    [room === 'gallery' && !F.eyeBT, 'Otwórz magazyn B kluczem z pokoju kustosza — na regale 38 leży drugi kawałek oka.'],
     [room === 'gallery' && !F.eyeDone, 'Użyj płyty z Okiem Horusa pod gablotą Anubisa i ułóż wszystkie kawałki.'],
     [room === 'gallery', 'Wejdź w tajne przejście za sarkofagami.'],
     [room === 'archive', 'Teczka 38 to trzy pałąki (∩) i osiem kresek. Uważaj na 83 — osiem pałąków i trzy kreski.'],

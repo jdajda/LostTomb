@@ -53,7 +53,7 @@ const TAIL = (() => {
     $('scene').insertAdjacentHTML('beforeend', `<div id="tail" class="mgame" hidden>
       <canvas id="tc" width="1280" height="720"></canvas>
       <div class="rhud thud">
-        <div><div class="rlab">Podejrzenia</div><div class="tmeter"><i id="tSus"></i></div>
+        <div><div class="rlab">Podejrzenia</div><div class="tmeter"><i id="tSus"></i><b class="tmark" title="tu Strass zaczyna coś podejrzewać"></b></div>
           <div class="rlab">Zgubienie</div><div class="tmeter lost"><i id="tLost"></i></div></div>
         <div class="rprog"><div class="rbar"><i id="tHim" title="Strass"></i><b id="tMe" title="Wy"></b></div>
           <div class="rtowns">${PLACES.map(p => `<span>${p[1]}</span>`).join('')}<span>Doki</span></div></div>
@@ -138,7 +138,7 @@ const TAIL = (() => {
   function intro() {
     menu(`<h2>Śladem Strassa</h2>
       <p>Czarny samochód Strassa wyjeżdża spod muzeum w londyńską mgłę. <b>Jedź za nim</b> aż do celu — ale tak, żeby cię nie zauważył.</p>
-      <p><b>Za blisko</b> — rośnie pasek <b>Podejrzenia</b>. <b>Za daleko</b> — jego tylne światła znikną we mgle i rośnie pasek <b>Zgubienie</b>. Gdy któryś się zapełni, trzeba zacząć od nowa.</p>
+      <p><b>Za blisko</b> — rośnie pasek <b>Podejrzenia</b>. Kreska na pasku pokazuje, od kiedy Strass zaczyna coś podejrzewać — nie przekraczaj jej, a w dokach nie będzie na was czekał. <b>Za daleko</b> — jego tylne światła znikną we mgle i rośnie pasek <b>Zgubienie</b>. Gdy któryś się zapełni, trzeba zacząć od nowa.</p>
       <p><b>Sterowanie:</b> ← → (A / D) — skręt, ↑ — gaz, ↓ — hamulec, <b>L</b> lub <b>spacja</b> — światła (zgaszone: Strass trudniej cię zauważy, ale mgła gęstnieje), P — pauza.</p>
       <p>W Londynie jeździ się <b>lewym pasem</b>. Na twoim pasie wloką się autobusy, dorożki i rowery — wyprzedzaj je slalomem, ale uważaj na auta <b>z naprzeciwka</b>. Strass skręca w <b>boczne uliczki</b> — gdy mrugnie kierunkowskazem, zwolnij i skręć za nim, inaczej wjedziesz w ścianę kamienicy. Zaparkowane auta i tramwaje na skrzyżowaniach — każde stuknięcie to hałas. <b>Nie dotknij auta Strassa i nie wyprzedzaj go</b> — od razu cię rozpozna i trzeba będzie zaczynać od nowa.</p>
       <div class="row"><button class="main" id="tGo">Ruszamy</button>${easy ? '' : '<button id="tEasy">Spokojniej (łatwiej)</button>'}</div>`);
@@ -146,10 +146,9 @@ const TAIL = (() => {
     if ($t('tEasy')) $t('tEasy').onclick = () => { easy = true; reset(); go(); };
   }
   // konsekwencje wcześniejszych etapów: czysta walka = wiemy, dokąd jedzie; widziani w muzeum = Strass jest czujny
-  const MOD = () => { const f = typeof F === 'object' ? F : {}; return { lost: f.fightHits !== undefined && f.fightHits <= 1 ? .7 : 1, sus: f.musSeen >= 2 ? 1.25 : f.musSeen === 0 ? .8 : 1, sus0: f.musSeen >= 2 ? 30 : 0, seen: f.musSeen, clean: f.fightHits !== undefined && f.fightHits <= 1 }; };
+  const MOD = () => { const f = typeof F === 'object' ? F : {}; return { lost: 1, sus: f.musSeen >= 2 ? 1.25 : f.musSeen === 0 ? .8 : 1, sus0: f.musSeen >= 2 ? 30 : 0, seen: f.musSeen, clean: f.fightHits !== undefined && f.fightHits <= 1 }; };
   function go() { $t('tMenu').hidden = true; A.init(); engineOn(); const M = MOD(); S.sus = S.maxSus = M.sus0; S.mode = 'count'; S.count = 3; S.launch = 1; fx('click');
-    lena(M.sus0 ? 'Jego ludzie widzieli nas w muzeum — Strass będzie się oglądał. Trzymaj się dalej niż zwykle!' : M.seen === 0 ? 'Myśli, że wciąż szukają nas w muzeum. Nie będzie się oglądał tak często.' : SAY.start);
-    if (M.clean) setTimeout(() => S && S.mode !== 'menu' && lena('Ten, którego policja złapała w Edynburgu, był marynarzem z „Hanseatic Star”. Wiem, dokąd jedzie — nawet jak zniknie na chwilę, znajdę go.'), 4200); }
+    lena(M.sus0 ? 'Jego ludzie widzieli nas w muzeum — Strass będzie się oglądał. Trzymaj się dalej niż zwykle!' : M.seen === 0 ? 'Myśli, że wciąż szukają nas w muzeum. Nie będzie się oglądał tak często.' : SAY.start); }
   function pause() {
     S.mode = 'pause'; engineOff();
     menu(`<h2>Pauza</h2><div class="row"><button class="main" id="tRes">Jedź dalej</button><button id="tRe">Od początku</button><button id="tEasy">${easy ? 'Normalnie' : 'Spokojniej (łatwiej)'}</button></div>`);
@@ -180,7 +179,12 @@ const TAIL = (() => {
   function nag(key) { if (S.sayCd > 0) return; S.sayCd = 5; const a = SAY[key]; lena(Array.isArray(a) ? a[(S.said[key] = (S.said[key] || 0) + 1) % a.length] : a, 'f'); }
   function toggleLights() { S.lights = !S.lights; fx('click'); lightsUi(); if (!S.lights && !S.said.lights) { S.said.lights = 1; lena(SAY.lights); } }
   function lightsUi() { if (S) $t('tLights').textContent = S.lights ? 'światła: włączone' : 'światła: ZGASZONE'; }
-  function meters() { if (!S) return; $t('tSus').style.width = S.sus + '%'; $t('tLost').style.width = S.lost + '%'; }
+  // próg 45%: Strass nabiera podejrzeń — w dokach będą podwojone straże (F.docksAlert)
+  function warnSus() {
+    if (S.said.sus45 || S.sus < 45) return; S.said.sus45 = 1; S.sayCd = 6;
+    lena('Ostrożnie, Adamie… Chyba coś zauważył — dwa razy spojrzał w lusterko. Jeśli się domyśli, w dokach będzie na nas czekał!', 'w');
+  }
+  function meters() { if (!S) return; warnSus(); $t('tSus').style.width = S.sus + '%'; $t('tSus').classList.toggle('over', S.sus >= 45); $t('tLost').style.width = S.lost + '%'; }
 
   /* ---------- pętla ---------- */
   let lastT = 0;
@@ -202,7 +206,7 @@ const TAIL = (() => {
   }
   function bump(a = 14, hard = false) {
     if (S.inv > 0 || god) return;
-    S.inv = 1.2; S.shake = hard ? .6 : .4; S.sp *= hard ? .35 : .55; S.bumps++; S.sus = Math.min(100, S.sus + (easy ? a * .6 : a)); S.maxSus = Math.max(S.maxSus || 0, S.sus); fx('metal'); if (hard) fx('punch'); nag('bump');
+    S.inv = 1.2; S.shake = hard ? .6 : .4; S.sp *= hard ? .35 : .55; S.bumps++; if (S.bumps === 3 && !S.said.bump3) { S.said.bump3 = 1; setTimeout(() => S && lena('Trzecia stłuczka! Jeszcze jedna i Strass na pewno usłyszy, że ktoś za nim jedzie.', 'w'), 900); } S.sus = Math.min(100, S.sus + (easy ? a * .6 : a)); S.maxSus = Math.max(S.maxSus || 0, S.sus); fx('metal'); if (hard) fx('punch'); nag('bump');
     for (let i = 0; i < 10; i++) S.parts.push({ x: S.x, y: CAR_Y - 8, vx: (Math.random() - .5) * 90, vy: -Math.random() * 70, l: .5, c: i & 1 ? '#c8c8c0' : '#8a8a80' });
   }
   function honk() { if (!A.ctx) return; const t = A.ctx.currentTime; [0, .18].forEach(d => A.tone({ f: 330, t: t + d, d: .14, type: 'square', vol: .035, a: .005, r: .05, cut: 1200 })); }

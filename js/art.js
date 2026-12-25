@@ -540,6 +540,11 @@ function endArt(choice) {
 
 
 /* ---------- Strass w ogniu (scena „Pierwszy promień”) i popiół ---------- */
+// Strass w promieniu: skarabeusz w jego dłoniach świeci coraz jaśniej (jeszcze bez ognia)
+function rivalGlowSvg(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">${rivalSvg(0, 0, 1, 1)}
+    <g style="mix-blend-mode:screen"><circle cx="40" cy="-212" r="70" fill="#fff4c0" opacity=".35" class="glowpulse"/><circle cx="40" cy="-212" r="30" fill="#fffbe8" opacity=".85"/></g></g>`;
+}
 function rivalBurnSvg(x, y, s) {
   const fl = (dx, dy, k, d) => `<g transform="translate(${dx} ${dy})"><g class="burnGrow" style="animation-delay:${d}s"><g transform="scale(${k})">${flame(0, 0, 1)}</g></g></g>`;
   return `<g transform="translate(${x} ${y}) scale(${s})">

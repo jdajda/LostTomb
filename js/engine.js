@@ -71,12 +71,26 @@ const LAYERS = ['lBg', 'lAct', 'lFg', 'lDark', 'lHit'];
 function setCam(x) { cam = x; const vb = `${x.toFixed(1)} 0 1920 1080`; LAYERS.forEach(id => $(id).setAttribute('viewBox', vb)); }
 function camTarget() { const r = ROOMS[room]; return r && r.wide ? Math.max(0, Math.min(r.wide - 1920, hero.x - 960)) : 0; }
 function sceneArt() { const r = ROOMS[room]; return SCENES[r.scene || (r.dawn ? 'camp' : room)](F, !!r.dawn); }
+// chód NPC: nogi (spodnie + buty z rysunku postaci) zamieniane na dwie nogi wahadłowe; ph — faza kroku
+function walkify(svg, ph) {
+  const m = svg.match(/<path d="M-28 -150 L-(?:28|30) -12[^"]*" fill="(#[0-9a-fA-F]+)"\/>/), sh = svg.match(/<path d="M-30 -10 h26 v10 h-30z M6 -10 h26 l2 10 h-28z" fill="(#[0-9a-fA-F]+)"\/>/);
+  // wariant 2: nogi rysowane kreską spod płaszcza (wartownicy, zbiry)
+  const t = !m && svg.match(/<path d="M-26 -90 V-12 M20 -90 V-12" stroke="(#[0-9a-fA-F]+)" stroke-width="20"\/>/);
+  if ((!m && !t) || !sh) return svg;
+  const a = Math.sin(ph) * (t ? 32 : 24), bob = Math.abs(Math.cos(ph)) * 5, pc = (m || t)[1], sc = sh[1], top = t ? -96 : -150;
+  const leg = (sx, ang) => `<g transform="rotate(${ang.toFixed(1)} ${sx} ${top + 4})"><path d="M${sx - 12} ${top} H${sx + 12} L${sx + 10} -12 H${sx - 10}z" fill="${pc}"/><path d="M${sx - 15} -12 h28 l3 12 h-31z" fill="${sc}"/></g>`;
+  let out = svg.replace(sh[0], '');
+  out = t ? out.replace(t[0], `${leg(18, -a)}${leg(-24, a)}`)
+    : out.replace(m[0], `${leg(15, -a)}${leg(-15, a)}<path d="M-28 -162 h56 v26 q-28 10 -56 0z" fill="${pc}"/>`).replace(/<path d="M-22 -150 V-14 M22 -150 V-14"[^>]*\/>/, '');
+  // lekkie podskakiwanie tułowia przy każdym kroku
+  return out.replace(/^(<g transform="translate\([-\d.]+ )([-\d.]+)/, (q, p1, y) => p1 + (+y - bob).toFixed(1));
+}
 function render() {
   const r = ROOMS[room], art = sceneArt();
   $('lBg').innerHTML = art.bg; $('lFg').innerHTML = art.fg;
   curNpcs = (r.npcs ? r.npcs() : []).sort((a, b) => a.y - b.y);
   const hEl = $('hero'); hEl.classList.toggle('suit', room === 'college' || room === 'office');
-  $('npcs').innerHTML = curNpcs.map(n => `<g id="npc_${n.id}">${n.svg(n.x, n.y, n.s)}</g>`).join('');
+  $('npcs').innerHTML = curNpcs.map(n => `<g id="npc_${n.id}">${n.walk != null ? walkify(n.svg(n.x, n.y, n.s), n.walk) : n.svg(n.x, n.y, n.s)}</g>`).join('');
   $('npcs').appendChild(hEl);
   const list = r.hs();
   // duże obszary (np. „kolumnada”, „ściana”) pod spodem, małe na wierzchu — żeby tło nie zasłaniało drzwi i postaci
@@ -208,6 +222,7 @@ function endBubble(silent) {
   if (!silent && b.cb) b.cb();
 }
 function talkSeq(lines, cb) {
+  closeCtx();
   const next = i => {
     if (i >= lines.length) return cb && cb();
     const [who, text, ex] = lines[i];
@@ -357,7 +372,8 @@ function openCtx(h, ev) {
   m.hidden = false;
   const x = ev.clientX - box.left, y = ev.clientY - box.top;
   m.style.left = Math.min(x, box.width - m.offsetWidth - 8) + 'px'; m.style.top = Math.min(y, box.height - m.offsetHeight - 8) + 'px';
-  m.onclick = e => { const b = e.target.closest('button'); if (b) doVerb(h, b.dataset.v); };
+  // menu otwarte przed sceną nie może jej przerwać (np. opis obiektu w środku rozmowy)
+  m.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (busy || dlgState || hero.act || hero.climb) { closeCtx(); return; } doVerb(h, b.dataset.v); };
   m.querySelector('button').focus();
 }
 function closeCtx() { $('ctx').hidden = true; }
@@ -365,7 +381,8 @@ function svgPt(e) { const sv = $('lHit'), p = sv.createSVGPoint(); p.x = e.clien
 $('lHit').addEventListener('click', e => {
   if (bubble && (busy || dlgState)) return endBubble();
   if (busy || hero.act || hero.climb) return;
-  if (bubble) endBubble();
+  // pominięcie kwestii może uruchomić scenę (np. wejście Strassa) — wtedy kliknięcie nie robi nic więcej
+  if (bubble) { endBubble(); if (busy || dlgState) { closeCtx(); return; } }
   const hs = e.target.closest('.hs');
   if (!$('ctx').hidden) { closeCtx(); if (!hs) return; }
   if (hs) {
@@ -666,7 +683,7 @@ function hint() {
     [room === 'camp' && !F.lampT, 'Weź lampę ze stołu, zanim wejdziesz do środka.'],
     [room === 'camp' && !F.seen_ante, 'Wejdź do grobowca.'],
     [room === 'ante' && !F.brazier, 'Użyj lampy na palenisku.'],
-    [room === 'ante' && !F.medT, 'W środkowej niszy coś błyszczy. Weź to.'],
+    [room === 'ante' && !F.medT, F.part0 ? 'Weź medalion z niszy — tylko z tej, w której kartusz ma znaki słońca, pióra i skarabeusza (odczyt Longhorna).' : 'W niszach coś błyszczy. Weź to.'],
     [room === 'ante' && !F.shardT, 'Weź skorupę z gwiazdami z podłogi.'],
     [room === 'ante' && !NOTEBOOK.includes('relief'), 'Obejrzyj płaskorzeźby przy palenisku.'],
     [room === 'ante' && !F.doorOpen, 'Użyj medalionu na ciężkich wrotach.'],
@@ -810,7 +827,7 @@ function startEgypt() {
 }
 function campIntro() {
   go('camp');
-  talkSeq([['hero', 'Trzy tygodnie kopania i wreszcie jest: wejście do grobowca Neferkaresa.'], ['hero', 'Tylko jak je otworzyć?', 'w']]);
+  talkSeq([['hero', 'Jest: wejście do grobowca Neferkaresa.'], ['hero', 'Tylko jak je otworzyć?', 'w']]);
 }
 function resetUi() {
   document.querySelector('.cine')?.remove();

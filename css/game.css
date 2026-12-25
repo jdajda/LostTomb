@@ -236,6 +236,7 @@ html, body { height: 100%; overflow: hidden; }
 #dev { position: fixed; right: 8px; bottom: 8px; z-index: 50; width: 230px; max-height: calc(100vh - 16px); overflow: auto; display: flex; flex-direction: column; gap: 5px; padding: 10px; background: #101418f2; color: #cfe; border: 2px solid #3a8; border-radius: 8px; font: 12px/1.3 ui-monospace, Menlo, monospace; }
 #dev b { color: #6fd; letter-spacing: .1em; }
 #dev button { text-align: left; padding: 4px 8px; background: #1e2a30; color: #dff; border: 1px solid #3a6; border-radius: 4px; cursor: pointer; font: inherit; }
+#dev details button[data-n]::before { content: attr(data-n) '. '; opacity: .55; }
 #dev button:hover { background: #2a3a44; } #dev button.hot { background: #2a6a4a; font-weight: 700; }
 #dev select { font: inherit; background: #1e2a30; color: #dff; border: 1px solid #3a6; }
 #dev hr { border: 0; border-top: 1px solid #355; width: 100%; margin: 2px 0; } #dev small { opacity: .6; }

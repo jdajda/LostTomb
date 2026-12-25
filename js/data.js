@@ -344,7 +344,7 @@ function chapterCard(top, title) {
 }
 function arriveValley() {
   if (!F.boxOpen && !INV.includes('crystal')) INV.push('crystal');
-  go('valley'); chapterCard('Część III', 'Dolina Królów'); busy = true;
+  go('valley'); chapterCard('Część V', 'Dolina Królów'); busy = true;
   setTimeout(() => talkSeq([['hero', 'Dolina Królów. Nigdy nie wygląda tak pięknie jak o zachodzie.', 'h'], ['lena', 'Adamie… szkatuła. Coś w niej grzechocze, a na wieku jest napis. Otwórzmy ją, zanim zrobi się ciemno.', 'n'], ['hero', 'Połóżmy ją na tym płaskim głazie.', 'n']], () => { busy = false; save(); }), 1500);
 }
 function talkLenaValley() {

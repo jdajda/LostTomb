@@ -552,7 +552,7 @@ const PZ = {
   mirror() {
     // widok komory z góry: 10×7 pól; promień wpada szczeliną we wschodniej ścianie (pole 9,3) i biegnie na zachód.
     // Trzy lustra jeżdżą po prowadnicach (można je przesuwać) i obracają się: schowane / ╱ / ╲.
-    const C = 56, M = 44, PED = [2, 3], STR = [1, 3], LENA = [5, 1], SOLD = [[3, 0], [5, 0]], DOOR = 4, SARC = [[4, 5], [5, 5]];
+    const C = 56, M = 44, PED = [2, 2], STR = [1, 2], LENA = [3, 4], PIL = [[6, 4], [7, 5]], SOLD = [[3, 0], [5, 0]], DOOR = 4, SARC = [[4, 5], [5, 5]];
     const MIRS = [{ n: 'lustro przy szczelinie', rail: [3, 4, 5, 6, 7, 8].map(x => [x, 3]), arrows: ['◀', '▶'] },
       { n: 'lustro przy posadzce', rail: [3, 4, 5, 6, 7, 8].map(x => [x, 6]), arrows: ['◀', '▶'] },
       { n: 'lustro pod piedestałem', rail: [4, 5, 6].map(y => [2, y]), arrows: ['▲', '▼'] }];
@@ -576,10 +576,11 @@ const PZ = {
         }
         pts.push([cx(x), cy(y)]);
         if (x === STR[0] && y === STR[1]) return end('strass');
-        if (x === PED[0] && y === PED[1]) return end('ped');
+        if (x === PED[0] && y === PED[1]) return end('ped', { south: dy === -1 });
         if (x === LENA[0] && y === LENA[1]) return end('lena');
         if (at(x, y, SOLD)) return end('soldier');
         if (at(x, y, SARC)) return end('sarc');
+        if (at(x, y, PIL)) return end('pillar');
         const mi = [0, 1, 2].find(i => pos(i)[0] === x && pos(i)[1] === y), s = mi !== undefined ? st.s[mi] : 0;
         if (s === 1) [dx, dy] = [-dy, -dx]; else if (s === 2) [dx, dy] = [dy, dx]; if (s) n++;
         x += dx; y += dy;
@@ -600,13 +601,14 @@ const PZ = {
       <rect x="${M + 4 * C + 6}" y="${M + 5 * C + 6}" width="${2 * C - 12}" height="${C - 12}" rx="6" fill="#8a2a20"/><text x="${M + 5 * C}" y="${M + 5 * C + 34}" text-anchor="middle" font-size="11" fill="#f0d070">sarkofag</text>
       <rect x="${cx(PED[0]) - 20}" y="${cy(PED[1]) - 20}" width="40" height="40" fill="#8a6a3a" stroke="#d4a83a" stroke-width="3"/><ellipse cx="${cx(PED[0])}" cy="${cy(PED[1])}" rx="9" ry="12" fill="#1f8a78"/>
       <circle cx="${cx(STR[0])}" cy="${cy(STR[1])}" r="15" fill="#ece4cc" stroke="#7a2a20" stroke-width="3"/><text x="${cx(STR[0])}" y="${cy(STR[1]) - 22}" text-anchor="middle" font-size="12" font-weight="700" fill="#7a2a20">Strass</text>
+      ${PIL.map(([x, y]) => `<g pointer-events="none"><circle cx="${cx(x)}" cy="${cy(y)}" r="22" fill="#7a6a58" stroke="#3a2e22" stroke-width="3"/><circle cx="${cx(x)}" cy="${cy(y)}" r="14" fill="none" stroke="#a8967e" stroke-width="2"/><circle cx="${cx(x) - 6}" cy="${cy(y) - 6}" r="4" fill="#b8a68e" opacity=".7"/></g>`).join('')}
       ${[0, 1, 2].map(mirSvg).join('')}
       ${beam ? `<polyline points="${beam.pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#fff6c0" stroke-width="12" opacity=".55" stroke-linejoin="round" pointer-events="none"/><polyline class="beam" points="${beam.pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#ffd040" stroke-width="4" stroke-linejoin="round" pointer-events="none"/>` : `<path d="M${M + 10 * C + 18} ${cy(3)} h-30" stroke="#ffd040" stroke-width="4" stroke-dasharray="6 5"/><path d="M${M + 10 * C - 14} ${cy(3)} l10 -7 v14z" fill="#ffd040"/>`}`;
     closeUp('Brązowe lustra', `<div class="cols"><div style="flex:2 1 420px"><svg id="mirSvg" viewBox="0 0 ${10 * C + 2 * M + 40} ${7 * C + 2 * M}" style="width:100%;border-radius:6px;background:#3a2410;touch-action:none">${draw()}</svg>
       <div class="sunbar" aria-label="Do świtu"><i id="mirBar"></i><span>do świtu</span></div></div>
       <div><p>Widok komory z góry. Strass trzyma skarabeusza na piedestale i każe ustawić lustra <b>tak, jak mówi legenda</b> z malowideł:</p>
       <p style="font-style:italic">„Pierwszy promień Ra, trzykroć odbity od świętego brązu, wstąpi do serca skarabeusza od strony południa.”</p>
-      <p><b>Przeciągnij</b> lustro po jego prowadnicy (albo kliknij pole prowadnicy), a <b>kliknij</b> lustro, żeby je obrócić: schowane → ╱ → ╲. Lustro odbija promień pod kątem prostym.</p>
+      <p><b>Przeciągnij</b> lustro po jego prowadnicy (albo kliknij pole prowadnicy), a <b>kliknij</b> lustro, żeby je obrócić: schowane → ╱ → ╲. Lustro odbija promień pod kątem prostym. Kamienne <b>filary</b> zatrzymują promień, a <b>Dominiki</b> i żołnierzy nie wolno nim razić.</p>
       <div class="row" style="margin-top:12px"><button class="main" id="go">Gotowe — czekam na świt</button></div>${noteBtn}</div></div>`);
     bindNoteBtn();
     const sv = $('mirSvg'), bar = $('mirBar'), DUR = 40; let t = 0, busyDawn = false, drag = null;
@@ -623,11 +625,11 @@ const PZ = {
     const MSG = { ped: 'Poświata pada wprost na skarabeusza, ale kamień tylko lekko błyska. Strass: „Za prosto, doktorze! Legenda mówi o trzech lustrach — i o południu. Jeszcze raz!”',
       strass: 'Poświata pada na Strassa. „Ja mam stać w świetle? Nie, doktorze. Skarabeusz! Jeszcze raz.”',
       lena: 'Poświata pada prosto na Dominikę! Zmrużyła oczy. Strass: „Ostrożnie, doktorze. Ona jest tu moim zabezpieczeniem.”', soldier: 'Poświata razi w oczy jednego z żołnierzy w drzwiach. Strass: „W skarabeusza, nie w moich ludzi!”',
-      door: 'Poświata ucieka przez drzwi na korytarz.', sarc: 'Poświata zatrzymuje się na sarkofagu i gaśnie.' };
+      door: 'Poświata ucieka przez drzwi na korytarz.', pillar: 'Poświata rozbija się o kamienny filar i gaśnie. Strass: „Filary stały tu przed lustrami, doktorze. Proszę je obejść.”', sarc: 'Poświata zatrzymuje się na sarkofagu i gaśnie.' };
     const dawn = () => {
       if (busyDawn) return; busyDawn = true; F.mirrorTries = (F.mirrorTries || 0) + 1;
       const res = trace(); sv.innerHTML = draw(res); fx('fire');
-      if (res.r === 'ped' && res.n >= 3) { clearInterval(tm); return solved('Pierwszy promień odbija się od trzech brązowych luster… i od południa wpada prosto w serce skarabeusza. Dokładnie tak, jak mówi legenda.', finale); }
+      if (res.r === 'ped' && res.n >= 3 && res.south) { clearInterval(tm); return solved('Pierwszy promień odbija się od trzech brązowych luster… i od południa wpada prosto w serce skarabeusza. Dokładnie tak, jak mówi legenda.', finale); }
       mistake(MSG[res.r] || `Poświata uderza w ${res.side} ścianę i gaśnie w kurzu. Słońce jeszcze nie wzeszło w pełni — spróbuj inaczej.`);
       $('cBody').querySelectorAll('#go').forEach(b => b.disabled = true);
       setTimeout(() => { if (!$('mirSvg')) return; busyDawn = false; t = 0; refresh(); $('cBody').querySelectorAll('#go').forEach(b => b.disabled = false); }, 2600);
@@ -707,7 +709,7 @@ function hint() {
     [room === 'amen' && !F.scarabT && !F.ambush, 'Weź skarabeusza z piedestału.'],
     [room === 'amen' && F.handed && !NOTEBOOK.includes('eyeShut'), 'Porozmawiaj szeptem z Dominiką albo obejrzyj malowidła.'],
     [room === 'amen' && F.handed && !F.mirrorOpen, 'Obejrzyj albo użyj brązowych luster w niszach ścian.'],
-    [room === 'amen' && F.handed && !F.beam, 'Legenda: promień odbity od trzech luster ma wpaść w skarabeusza od południa (od dołu planu). Lustro 1 obróć na „╱”, lustro 2 przesuń dokładnie pod lustro 1 i obróć na „╱”, lustro 3 przesuń na sam dół i obróć na „╲”.'],
+    [room === 'amen' && F.handed && !F.beam, 'Legenda: promień odbity od trzech luster ma wpaść w skarabeusza od południa (od dołu planu). Dominika i dwa filary zasłaniają bliższe drogi — trzeba je obejść skrajem komory. Lustro 1 przesuń na sam koniec prowadnicy przy szczelinie i obróć na „╱”, lustro 2 przesuń dokładnie pod nie (też na prawy koniec) i obróć na „╱”, lustro 3 przesuń na sam dół i obróć na „╲”.'],
     [room === 'wreck' && !F.boxBack, 'Porozmawiaj ze Strassem i odbierz mu szkatułę.'],
     [room === 'wreck', 'Wsiądź do samochodu albo powiedz Dominice, że jedziecie do Doliny Królów.'],
     [room === 'epilog', 'Porozmawiaj z Dominiką i zdecyduj o losie skarabeusza.'],
@@ -732,8 +734,8 @@ function checkpoint(k) {
   try { const c = chapters(); c[k] = { F, INV, NOTEBOOK, room: CH_ROOM[k] || k, mistakes, hints, el: elapsed + (Date.now() - t0) }; localStorage.setItem(CH_KEY, JSON.stringify(c)); } catch (e) {}
 }
 // ekran rozdziałów: części gry jako sekcje, w każdej karty etapów (odblokowane / zamknięte), ostatnio odwiedzony wyróżniony
-const CH_PARTS = [['college', 'Prolog i Edynburg', 'Kolegium Hartwell · dom prof. Longhorna'], ['bmfront', 'Londyn', 'Muzeum Brytyjskie nocą'], ['dockgate', 'Doki St Katharine', 'magazyn nr 7 · dachy'],
-  ['cairo', 'Egipt — grobowiec Neferkaresa', 'Kair · obóz · komnaty'], ['race', 'Pościg i Dolina Królów', 'konwój · skorpiony · komora Amenhotepa']];
+const CH_PARTS = [['college', 'Prolog', 'Kolegium Hartwell'], ['edin', 'Część I — Szkocja', 'dom prof. Longhorna · szpital'], ['bmfront', 'Część II — Londyn', 'Muzeum Brytyjskie nocą · śladem Strassa'], ['dockgate', 'Część III — Doki', 'magazyn nr 7 · dachy'],
+  ['cairo', 'Część IV — Egipt: grobowiec Neferkaresa', 'Kair · obóz · komnaty · pościg'], ['valley', 'Część V — Dolina Królów', 'skorpiony · komora Amenhotepa'], ['epilog', 'Epilog', 'świt nad doliną']];
 const chName = n => n.replace(/^(Część [0IV]+ · )?([0IVX]+ · )?([IVX]+\. )?/, '');
 function chView(on) { // przełącznik: menu startowe ↔ lista etapów
   const card = $('start').querySelector('.card');
@@ -1014,22 +1016,25 @@ function devScenes() {
       ['Wstęp (plansze 1937)', () => { cancelPending(); resetUi(); $('start').hidden = true; A.init(); devMode = true; newGame(); }],
       ['Kolegium — sala wykładowa', 'college'], ['Gabinet dr. Rawicza', 'office'],
       ['✈ Lot Boston → Londyn → Edynburg', cineAfter('office', travelToScotland)]]],
-    ['Część 0 — Szkocja', [
+    ['Część I — Szkocja', [
       ['Edynburg — dom Longhorna', 'edin'], ['Gabinet Longhorna', 'study'], ['▶ Walka w gabinecie', 'fight'],
       ['Gabinet po walce (zapałki)', 'studyAfter'], ['Szpital w Edynburgu', 'hospital'],
       ['🚗 Podróż Edynburg → Londyn', cineAfter('hospital', () => typeof leaveHospital === 'function' && leaveHospital())]]],
-    ['Część 0 — Londyn', [
+    ['Część II — Londyn', [
       ['Muzeum Brytyjskie — wejście', 'bmfront'], ['Galeria Egipska (dzień)', 'galleryDay'], ['Galeria Egipska nocą', 'gallery'],
       ['Pokój kustosza', 'curator'], ['Tajny gabinet kustosza', 'archive'], ['▶ Ucieczka przez muzeum', 'museum'],
       ['Ulica za muzeum', 'street'], ['▶ Śladem Strassa', 'tail']]],
-    ['Część 0 — Doki', [
+    ['Część III — Doki', [
       ['Brama doków', 'dockgate'], ['Doki — przed halą (sam, wartownik wraca)', () => { devJump('dockgate'); F.guardAway = 1; go('docks'); startGateTimer(); arriveDocks(); }], ['Doki — z Dominiką', 'docks'],
       ['▶ Świetlik', 'sky'], ['▶ Po dachach', 'roof'], ['🌅 Świt: zdjęcie', cineAfter('docks', dawnCine)], ['✈ Lot do Egiptu', cineAfter('docks', flyToEgypt)]]],
-    ['Część I — Egipt', [
+    ['Część IV — Egipt: grobowiec Neferkaresa', [
       ['Kair, hotel „Nefertari”', 'cairo'], ['Obóz archeologiczny', 'camp'], ['Przedsionek grobowca', 'ante'], ['Sala mapy gwiazd', 'stars'],
       ['Komnata grobowa', 'tomb'], ['Komnata strażników', 'guards'], ['Obóz po odkryciu', 'camp2'], ['▶ Pościg za konwojem', 'race'],
-      ['Rozbity konwój', 'wreck'], ['Dolina Królów', 'valley'], ['▶ Korytarz skorpionów', 'scorp'], ['Komora Amenhotepa', 'amen'],
-      ['Zasadzka', 'ambush'], ['Pierwszy promień (lustra)', 'mirror'], ['▶ Ucieczka z komory', 'escape'], ['Epilog — świt nad doliną', 'epilog'],
+      ['Rozbity konwój', 'wreck']]],
+    ['Część V — Dolina Królów', [
+      ['Dolina Królów', 'valley'], ['▶ Korytarz skorpionów', 'scorp'], ['Komora Amenhotepa', 'amen'],
+      ['Zasadzka', 'ambush'], ['Pierwszy promień (lustra)', 'mirror'], ['▶ Ucieczka z komory', 'escape']]],
+    ['Epilog', [['Świt nad doliną', 'epilog'],
       ['Ekran końcowy', () => { cancelPending(); resetUi(); $('start').hidden = true; if (!F.choice) F.choice = 'museum'; ending(); }]]]
   ];
 }
@@ -1037,7 +1042,7 @@ function devToggle() { const p = $('dev'); if (!p) return devPanel(); p.style.di
 function devPanel() {
   if ($('dev')) return devToggle();
   const SC = devScenes(), acts = [];
-  const list = SC.map(([sec, items]) => `<details open><summary>${sec}</summary>${items.map(([n, a]) => { acts.push(a); return `<button data-a="${acts.length - 1}"${typeof a === 'string' && /^(fight|museum|tail|sky|roof|race|scorp|escape)$/.test(a) ? ' class="hot"' : ''}>${n}</button>`; }).join('')}</details>`).join('');
+  const list = SC.map(([sec, items]) => `<details open><summary>${sec}</summary>${items.map(([n, a]) => { acts.push(a); return `<button data-a="${acts.length - 1}" data-n="${acts.length}"${typeof a === 'string' && /^(fight|museum|tail|sky|roof|race|scorp|escape)$/.test(a) ? ' class="hot"' : ''}>${n}</button>`; }).join('')}</details>`).join('');
   document.body.insertAdjacentHTML('beforeend', `<div id="dev" role="region" aria-label="Narzędzia deweloperskie">
     <b>DEV — sceny po kolei</b>
     ${list}

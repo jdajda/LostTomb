@@ -902,7 +902,7 @@ function ending() {
     <div class="fstage fstory" id="fStory"><h2>Koniec przygody</h2>${endArt(ch === 'hale' ? 'museum' : ch)}
       <p>Adam Rawicz i Dominika Sowińska wyszli z Doliny Królów o świcie — ze Skarabeuszem Ra w rękach. Erich von Strass został w komorze Amenhotepa na zawsze.</p>${story}${extra}</div>
     <div class="fstage fcredits" id="fCred" hidden><div class="roll" id="fRoll">
-      <h3>Tajemnica Zaginionego Grobowca</h3><p>przygoda w trzech częściach i epilogu</p>
+      <h3>Tajemnica Zaginionego Grobowca</h3><p>przygoda w pięciu częściach z prologiem i epilogiem</p>
       <h4>Wystąpili</h4><p>dr Adam Rawicz — archeolog<br>dr Dominika Sowińska — filolożka, znawczyni hieroglifów${F.lenaTruth ? ' (i porucznik wywiadu)' : ''}<br>Erich von Strass — handlarz zabytkami<br>prof. Walter Brooks — Kolegium Hartwell<br>prof. Archibald Longhorn — Edynburg<br>kapitan Hale — patrol brytyjski<br>H. Marlow — badacz, 1898</p>
       <h4>Lokacje</h4><p>Kolegium Hartwell · Edynburg · Muzeum Brytyjskie · Doki St Katharine<br>Obóz archeologiczny · Grobowiec Neferkaresa<br>Trakt karawan do Aleksandrii · Rozbity konwój<br>Dolina Królów · Korytarz skorpionów · Komora grobowa Amenhotepa</p>
       <h4>Scenariusz</h4><p>JD</p>

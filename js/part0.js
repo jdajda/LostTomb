@@ -340,10 +340,14 @@ ROOMS.hospital = {
   hs: () => [
     { n: 'prof. Longhorn', r: [560, 690, 400, 220], w: [990, 970], npc: 'longhorn', talk: talkLonghornBed, joke: { push: () => say('nurse', 'Proszę natychmiast odsunąć się od pacjenta!'), pull: () => say('longhorn', 'Rawicz, ciągnąć mnie za kołdrę to pan mógł na studiach. Na wykładach.'), take: () => say('longhorn', 'Mnie? Do Londynu? Z tą głową?') }, look: 'Profesor w bandażu jak turban. Wygląda jak sułtan po ciężkiej nocy.' },
     { n: 'siostra', r: [1640, 620, 120, 340], w: [1560, 970], npc: 'nurse', talk: () => dialog('nurse', () => [{ t: 'Jak on się czuje?', once: 1, lines: [['nurse', 'Lepiej niż pan wygląda, doktorze. Rano wypuścimy go do domu. Ale bez fajki.', 'h']] }, { t: 'Dziękuję.', end: true, lines: [] }]), look: 'Siostra w nakrochmalonym czepku. Rządzi tu twardszą ręką niż admirał.' },
-    { n: 'Dominika', r: [1020, 620, 120, 350], w: [1180, 975], npc: 'lena', talk: () => dialog('lena', () => [{ t: 'Wszystko w porządku?', once: 1, lines: [['lena', 'Nic mi nie jest. Gorzej z profesorem. I z moją cierpliwością do Strassa.', 'f']] }, { t: 'Nic.', end: true, lines: [] }]), look: 'Dominika siedzi przy łóżku i trzyma odbitki tak, jakby ktoś miał je znowu wyrwać.' },
+    { n: 'Dominika', r: [1020, 620, 120, 350], w: [1180, 975], npc: 'lena', talk: () => dialog('lena', () => [{ t: 'Wszystko w porządku?', once: 1, lines: [['lena', 'Nic mi nie jest. Gorzej z profesorem. I z moją cierpliwością do Strassa.', 'f']] },
+        { t: 'Jedźmy do Londynu.', if: () => !has('pass'), lines: [['lena', 'Najpierw zapytaj profesora, co dalej. On coś przed nami ukrywa — i chyba chce nam to dać.', 'n']] },
+        { t: 'Jedźmy do Londynu.', if: () => has('pass') && !F.cmp38, lines: [['lena', 'Tylko po co? Połóż fotografię obok wypisu z katalogu — w ekwipunku: jedno, potem drugie.', 'n']] },
+        { t: 'Jedźmy do Londynu.', if: () => has('pass') && F.cmp38, end: true, lines: [['lena', 'Samochód czeka przed szpitalem. Prowadzę ja — ty masz pęknięte żebro.', 'h']], then: () => setTimeout(leaveHospital, 300) },
+        { t: 'Nic.', end: true, lines: [] }]), look: 'Dominika siedzi przy łóżku i trzyma odbitki tak, jakby ktoś miał je znowu wyrwać.' },
     { n: 'lampka nocna', r: [1500, 620, 120, 180], look: 'Nocna lampka. Świeci tak, żeby chorzy mogli spać, a siostry — czytać.' },
     { n: 'okna', r: [200, 120, 1440, 360], look: 'Za oknami świta. Deszcz ustaje — pierwszy raz od przyjazdu.' },
-    { n: 'drzwi na korytarz', r: [1820, 520, 100, 400], w: [1780, 980], exit: () => !has('pass') ? say('hero', 'Najpierw porozmawiam z profesorem.') : !F.cmp38 ? say('hero', 'Zaraz… Po co właściwie jedziemy do Londynu? Muszę jeszcze raz porównać fotografię z wypisem z katalogu.') : leaveHospital(),
+    { n: () => has('pass') && F.cmp38 ? 'wyjście — jedź do Londynu' : 'drzwi na korytarz', r: [1770, 470, 140, 400], w: [1740, 980], exit: () => !has('pass') ? say('hero', 'Najpierw porozmawiam z profesorem.') : !F.cmp38 ? say('hero', 'Zaraz… Po co właściwie jedziemy do Londynu? Muszę jeszcze raz porównać fotografię z wypisem z katalogu.') : leaveHospital(),
       joke: { push: () => say('nurse', 'Proszę natychmiast odsunąć się od drzwi! To nie wyjście ewakuacyjne.') } }
   ]
 };

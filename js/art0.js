@@ -219,7 +219,10 @@ SCENES.hospital = function () {
     <path d="M0 860 H1920 V1080 H0Z" fill="#a8b0a0"/>${Array.from({ length: 16 }, (_, i) => `<path d="M${i * 130} 860 L${i * 130 - 40} 1080" stroke="#98a090" stroke-width="3"/>`).join('')}
     <g transform="translate(300 820)"><rect x="-160" y="-60" width="320" height="70" rx="8" fill="#e8ecf0" stroke="#9aa4ae" stroke-width="4"/><path d="M-160 10 V60 M160 10 V60" stroke="#8a949e" stroke-width="10"/><rect x="-150" y="-90" width="90" height="36" rx="14" fill="#f8f8f8"/></g>
     <g transform="translate(1560 800)"><rect x="-40" y="-120" width="80" height="120" fill="#8a7a60"/><rect x="-30" y="-110" width="60" height="40" fill="#a89a80"/><path d="M0 -150 v30 M-14 -150 h28" stroke="#4a4a4a" stroke-width="6"/>${glow(0, -160, 120, 'gWarm', .6)}<rect x="-20" y="-150" width="40" height="10" fill="#e8c060"/></g>
-    <text x="960" y="90" text-anchor="middle" font-family="Cinzel,serif" font-size="40" fill="#6a7a70" opacity=".7">ROYAL INFIRMARY · WARD 7</text>`;
+    <g transform="translate(1840 860)"><rect x="-74" y="-392" width="148" height="392" fill="#7a8a80"/><rect x="-62" y="-380" width="124" height="380" fill="#9a8466"/>
+      <rect x="-48" y="-360" width="96" height="120" fill="#c8d8e0" stroke="#6a5a44" stroke-width="6"/><rect x="-48" y="-210" width="96" height="180" fill="none" stroke="#7a6448" stroke-width="5"/>
+      <circle cx="44" cy="-190" r="8" fill="#c9a24a"/><rect x="-58" y="-440" width="116" height="34" rx="4" fill="#f0f0e8" stroke="#6a7a70" stroke-width="3"/>
+      <text x="0" y="-416" text-anchor="middle" font-family="Cinzel,serif" font-size="20" font-weight="700" fill="#4a5a50">WARD 7</text></g>`;
   return { bg, fg: vignette(1920, .3) };
 };
 

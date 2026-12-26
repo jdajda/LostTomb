@@ -319,7 +319,8 @@ function combine(a, b) {
     F.cmp38 = 1; addNote('ani'); addNote('three'); A.sfx('solve'); busy = true;
     return talkSeq([['hero', 'Fotografia Papirusu Drogi… i wypis z katalogu. Ta sama ręka, te same znaki „szkatuły” na marginesie.', 'n'],
       ['hero', 'Papirus Aniego, EA 10470: wszystkie karty są — oprócz 38. „Ex. mag.”, wycofana do magazynu.', 'w'],
-      ['hero', 'To jest dalszy ciąg! Strass ma Drogę i Gwiazdy. Trzecia karta leży w Londynie.', 'h']], () => { busy = false; save(); });
+      ['hero', 'To jest dalszy ciąg! Strass ma Drogę i Gwiazdy. Trzecia karta leży w Londynie.', 'h'],
+      ...(has('pass') && room === 'hospital' ? [['lena', 'To jedźmy do Londynu. Powiedz tylko słowo — albo po prostu wyjdź na korytarz.', 'h']] : [])], () => { busy = false; save(); });
   }
   if (p === 'dockhook+dockrope') { drop('dockhook'); drop('dockrope'); give('grapple'); return say('hero', 'Węzeł ratowniczy, jak uczyli w harcerstwie… Kotwiczka gotowa. Teraz tylko coś, na czym zaczepić.'); }
   if (p === 'lamp+matches') {

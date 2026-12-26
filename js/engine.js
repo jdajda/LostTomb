@@ -205,11 +205,20 @@ function placeBubble() {
   const cx = Math.max(bw / 2 + m, Math.min(W - bw / 2 - m, el.offsetLeft)), cy = Math.max(bh + m, Math.min(H - m, el.offsetTop));
   el.style.left = cx + 'px'; el.style.top = cy + 'px';
 }
+// tryb dialogów: domyślnie „klik” — kwestia czeka na kliknięcie / spację; „auto” — znika po czasie czytania
+let autoTalk = false; try { autoTalk = localStorage.getItem('tajemnica-dialogi') === 'auto'; } catch (e) {}
+function talkUi() { const b = $('talkBtn'); if (b) { b.textContent = 'Dialogi: ' + (autoTalk ? 'auto' : 'klik'); b.setAttribute('aria-pressed', !autoTalk); } }
 function say(who, text, cb) {
+  // wtrącona kwestia nie urywa trwającej rozmowy: jej dalszy ciąg rusza po tej kwestii
+  const prev = bubble && bubble.cb;
   endBubble(true);
+  if (prev) { const own = cb; cb = () => { prev(); own && own(); }; }
   const w = WHO[who] || WHO.hero, el = document.createElement('div');
   el.className = 'bubble'; el.title = 'Kliknij, aby pominąć'; el.onclick = e => { e.stopPropagation(); if (bubble && bubble.el === el) endBubble(); }; el.style.color = w.c; el.textContent = text; $('bubbles').appendChild(el);
-  bubble = { who, el, cb: cb || null, t: setTimeout(() => endBubble(), Math.max(2000, text.length * 58)) };
+  const readMs = Math.max(2000, text.length * 58);
+  // w trybie „klik” dymek zostaje, aż gracz kliknie; usta poruszają się tylko przez czas mówienia
+  bubble = { who, el, cb: cb || null, t: autoTalk ? setTimeout(() => endBubble(), readMs) : setTimeout(() => { hero.speaking = false; document.querySelectorAll('.talking').forEach(e => e.classList.remove('talking')); el.classList.add('wait'); }, Math.min(readMs, 4000)) };
+  if (!autoTalk) el.classList.add('manual');
   hero.speaking = who === 'hero';
   const npc = $('npc_' + who); if (npc) npc.classList.add('talking');
   $('dtext').textContent = `${w.n}: ${text}`;
@@ -382,7 +391,7 @@ $('lHit').addEventListener('click', e => {
   if (bubble && (busy || dlgState)) return endBubble();
   if (busy || hero.act || hero.climb) return;
   // pominięcie kwestii może uruchomić scenę (np. wejście Strassa) — wtedy kliknięcie nie robi nic więcej
-  if (bubble) { endBubble(); if (busy || dlgState) { closeCtx(); return; } }
+  if (bubble) { endBubble(); if (busy || dlgState || !autoTalk) { closeCtx(); return; } }
   const hs = e.target.closest('.hs');
   if (!$('ctx').hidden) { closeCtx(); if (!hs) return; }
   if (hs) {
@@ -717,7 +726,7 @@ function hint() {
   ];
   return c.find(x => x[0])[1];
 }
-function stats() { $('st').textContent = `Błędy: ${mistakes} · Podpowiedzi: ${hints}`; }
+function stats() { $('st').innerHTML = `<span class="stL">Błędy: </span><span title="Błędy">✗ ${mistakes}</span> · <span class="stL">Podpowiedzi: </span><span title="Podpowiedzi">💡 ${hints}</span>`; }
 
 /* ---------- Zapis gry (localStorage) ---------- */
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ F, INV, NOTEBOOK, room, mistakes, hints, el: elapsed + (Date.now() - t0) })); } catch (e) {} }
@@ -948,6 +957,17 @@ $('fsBtn').onclick = $('fsStart').onclick = e => { e.currentTarget.blur(); toggl
 document.addEventListener('fullscreenchange', fsUi); document.addEventListener('webkitfullscreenchange', fsUi);
 if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) { $('fsBtn').hidden = true; $('fsStart').hidden = true; }
 addEventListener('keydown', e => { if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); toggleFullscreen(); } });
+talkUi();
+$('talkBtn').onclick = () => { autoTalk = !autoTalk; try { localStorage.setItem('tajemnica-dialogi', autoTalk ? 'auto' : 'klik'); } catch (e) {} talkUi(); fx('click');
+  // przełączenie na „auto” w trakcie kwestii — niech dalej leci sama
+  if (autoTalk && bubble) { clearTimeout(bubble.t); bubble.t = setTimeout(() => endBubble(), 1500); } };
+// spacja / Enter przewija kwestię (gdy nie jest zaznaczony żaden przycisk ani pole)
+document.addEventListener('keydown', e => {
+  if (!bubble || (e.key !== ' ' && e.key !== 'Enter')) return;
+  const a = document.activeElement; if (a && /BUTTON|INPUT|TEXTAREA|SELECT/.test(a.tagName) && a !== document.body) return;
+  if (!$('close').hidden) return;
+  e.preventDefault(); endBubble();
+});
 $('snd').onclick = e => { A.init(); const on = A.toggle(); e.currentTarget.textContent = 'Dźwięk: ' + (on ? 'wł.' : 'wył.'); e.currentTarget.setAttribute('aria-pressed', on); };
 $('nbBtn').onclick = () => { if (!busy) openNotebook(); };
 document.addEventListener('pointerdown', () => A.init());

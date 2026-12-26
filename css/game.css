@@ -515,3 +515,15 @@ body.fs #game { margin: 0 auto; }
 #small p { margin: 8px 0; line-height: 1.4; font-size: 15px; }
 #small .smallRes { background: #e6d2a4; border-radius: 8px; padding: 8px; font-size: 16px; }
 #small button { margin-top: 10px; padding: 8px 18px; font: inherit; font-weight: 700; border-radius: 8px; border: 2px solid #7a5a35; background: #fff4d8; color: #4a2e14; cursor: pointer; }
+
+/* dialogi w trybie „klik”: dymek czeka, mały znak ▼ zaprasza do kliknięcia */
+.bubble.manual.wait::after { content: '▼'; display: block; font-size: .55em; margin-top: 2px; opacity: .85; animation: bubWait 1s ease-in-out infinite; }
+@keyframes bubWait { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+/* górny pasek: przyciski nigdy się nie ściskają; tytuł skraca się wielokropkiem, licznik — w wąskim oknie mniejszy */
+#top h1 { flex: 1 1 0; min-width: 140px; }
+#top .tools { flex: none; }
+#top .tools > * { flex: none; }
+#top .tbtn { padding: 2px 9px; }
+@media (max-width: 1500px) { #st { font-size: 12px; } #top .tbtn { padding: 2px 7px; font-size: 13px; } }
+@media (max-width: 1340px) { #st .stL { display: none; } }

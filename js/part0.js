@@ -728,7 +728,7 @@ function startGateTimer() {
 const easyGate = () => (F.gateFail || 0) >= 2; // po dwóch porażkach — więcej czasu
 function stopGate() { clearInterval(gateClock); gateClock = null; const el = $('gateTimer'); if (el) el.hidden = true; }
 // sekwencja z wartownikiem: dokończy się nawet wtedy, gdy rozmowę przerwie inna wypowiedź (zabezpieczenie czasowe)
-function guardSeq(lines, done, ms) { let ok = 0; const fin = () => { if (ok) return; ok = 1; done(); }; talkSeq(lines, fin); setTimeout(fin, ms); }
+function guardSeq(lines, done, ms) { let ok = 0; const fin = () => { if (ok) return; ok = 1; done(); }; talkSeq(lines, fin); if (autoTalk) setTimeout(fin, ms); }
 function guardBack() {
   busy = true;
   // Adam przerywa marsz i czynność — inaczej jego kwestia po dojściu przerwałaby rozmowę z wartownikiem
